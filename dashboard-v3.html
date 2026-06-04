@@ -1,0 +1,2808 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>餐饮集团智慧大屏 v3.0</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+/* =====================================================================
+   TASK 2: CSS 基础架构 — 变量体系 + 双主题 + 玻璃拟态 + 动画基础
+   ===================================================================== */
+
+/* === CSS Variables: 暗黑主题 (默认) === */
+:root, [data-theme="dark"] {
+    --bg-primary: #050a18;
+    --bg-secondary: #0c1225;
+    --bg-card: rgba(15, 23, 50, 0.75);
+    --bg-card-solid: #0f1732;
+    --bg-card-hover: rgba(20, 30, 60, 0.85);
+    --bg-input: rgba(10, 16, 35, 0.8);
+    --border-color: rgba(50, 70, 120, 0.4);
+    --border-glow: rgba(59, 130, 246, 0.15);
+    --text-primary: #e8ecf4;
+    --text-secondary: #8b95a8;
+    --text-muted: #5a6580;
+    --accent-blue: #3b82f6;
+    --accent-cyan: #06b6d4;
+    --accent-green: #10b981;
+    --accent-orange: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-purple: #8b5cf6;
+    --accent-pink: #ec4899;
+    --accent-yellow: #eab308;
+    --gradient-blue: linear-gradient(135deg, #3b82f6, #06b6d4);
+    --gradient-green: linear-gradient(135deg, #10b981, #34d399);
+    --gradient-orange: linear-gradient(135deg, #f59e0b, #fbbf24);
+    --gradient-red: linear-gradient(135deg, #ef4444, #f87171);
+    --gradient-purple: linear-gradient(135deg, #8b5cf6, #a78bfa);
+    --gradient-pink: linear-gradient(135deg, #ec4899, #f472b6);
+    --glass-bg: rgba(15, 23, 50, 0.6);
+    --glass-border: rgba(59, 130, 246, 0.12);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    --glass-blur: blur(20px);
+    --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.3);
+    --shadow-glow-blue: 0 0 20px rgba(59, 130, 246, 0.15);
+    --shadow-glow-cyan: 0 0 20px rgba(6, 182, 212, 0.15);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --radius-lg: 20px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: all 0.15s ease;
+    --scanline-opacity: 0.03;
+    --particle-color: rgba(59, 130, 246, 0.5);
+}
+
+/* === CSS Variables: 赛博蓝主题 === */
+[data-theme="cyber"] {
+    --bg-primary: #020a1a;
+    --bg-secondary: #061028;
+    --bg-card: rgba(8, 18, 45, 0.8);
+    --bg-card-solid: #08122d;
+    --bg-card-hover: rgba(12, 25, 55, 0.9);
+    --bg-input: rgba(5, 12, 30, 0.85);
+    --border-color: rgba(0, 180, 255, 0.2);
+    --border-glow: rgba(0, 220, 255, 0.2);
+    --text-primary: #c8f0ff;
+    --text-secondary: #6b9fc0;
+    --text-muted: #3a6585;
+    --accent-blue: #00b4ff;
+    --accent-cyan: #00e5ff;
+    --accent-green: #00e676;
+    --accent-orange: #ff9100;
+    --accent-red: #ff3d00;
+    --accent-purple: #7c4dff;
+    --accent-pink: #ff4081;
+    --accent-yellow: #ffd600;
+    --gradient-blue: linear-gradient(135deg, #00b4ff, #00e5ff);
+    --gradient-green: linear-gradient(135deg, #00e676, #69f0ae);
+    --gradient-orange: linear-gradient(135deg, #ff9100, #ffab40);
+    --gradient-red: linear-gradient(135deg, #ff3d00, #ff6e40);
+    --gradient-purple: linear-gradient(135deg, #7c4dff, #b388ff);
+    --gradient-pink: linear-gradient(135deg, #ff4081, #ff80ab);
+    --glass-bg: rgba(8, 18, 45, 0.7);
+    --glass-border: rgba(0, 180, 255, 0.15);
+    --glass-shadow: 0 8px 32px rgba(0, 100, 255, 0.15);
+    --shadow-card: 0 4px 24px rgba(0, 50, 150, 0.2);
+    --shadow-glow-blue: 0 0 25px rgba(0, 180, 255, 0.2);
+    --shadow-glow-cyan: 0 0 25px rgba(0, 229, 255, 0.2);
+    --scanline-opacity: 0.04;
+    --particle-color: rgba(0, 180, 255, 0.6);
+}
+
+/* === Global Reset === */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.5;
+}
+
+/* === Scrollbar === */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-blue); }
+
+/* === Animated Background Layers === */
+#particleCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.bg-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-image:
+        linear-gradient(var(--border-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border-color) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+.bg-radials {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse at 15% 50%, rgba(59,130,246,0.07) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 20%, rgba(6,182,212,0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 85%, rgba(139,92,246,0.04) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.scanline-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, var(--scanline-opacity)) 2px,
+        rgba(0, 0, 0, var(--scanline-opacity)) 4px
+    );
+    pointer-events: none;
+    animation: scanlineScroll 8s linear infinite;
+}
+
+@keyframes scanlineScroll {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(4px); }
+}
+
+/* === Glassmorphism Card Base === */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    box-shadow: var(--glass-shadow);
+    position: relative;
+    overflow: hidden;
+    transition: var(--transition);
+}
+
+.glass-card:hover {
+    border-color: var(--accent-blue);
+    box-shadow: var(--glass-shadow), var(--shadow-glow-blue);
+    transform: translateY(-2px);
+}
+
+/* === Breathing Border Animation === */
+.breathing-border {
+    position: relative;
+}
+
+.breathing-border::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan), var(--accent-purple), var(--accent-blue));
+    background-size: 300% 300%;
+    z-index: -1;
+    opacity: 0;
+    animation: borderBreathe 4s ease-in-out infinite;
+}
+
+@keyframes borderBreathe {
+    0%, 100% { opacity: 0.15; background-position: 0% 50%; }
+    50% { opacity: 0.4; background-position: 100% 50%; }
+}
+
+/* === Card Entrance Animation === */
+.card-enter {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+    animation: cardEnter 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes cardEnter {
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* === Number Scroll Animation === */
+.num-scroll {
+    display: inline-block;
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* === Data Refresh Flash === */
+.data-refresh {
+    animation: dataFlash 0.6s ease;
+}
+
+@keyframes dataFlash {
+    0% { opacity: 1; }
+    30% { opacity: 0.5; filter: brightness(1.5); }
+    100% { opacity: 1; filter: brightness(1); }
+}
+
+/* === Pulse Dot === */
+.pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    position: relative;
+}
+
+.pulse-dot::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    opacity: 0;
+    animation: pulseRing 2s ease-out infinite;
+}
+
+@keyframes pulseRing {
+    0% { transform: scale(0.5); opacity: 0.8; }
+    100% { transform: scale(1.8); opacity: 0; }
+}
+
+/* === Ticker Animation === */
+.ticker-wrap {
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.ticker-content {
+    display: inline-block;
+    animation: tickerScroll 30s linear infinite;
+}
+
+@keyframes tickerScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* === Skeleton Loading === */
+.skeleton {
+    background: linear-gradient(90deg, var(--bg-card-solid) 25%, var(--bg-card-hover) 50%, var(--bg-card-solid) 75%);
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.5s ease-in-out infinite;
+    border-radius: var(--radius-sm);
+}
+
+@keyframes skeletonShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* === Fade/Slide Transition for Tabs === */
+.tab-content {
+    display: none;
+    opacity: 0;
+    transform: translateY(12px);
+}
+
+.tab-content.active {
+    display: block;
+    animation: tabIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes tabIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* =====================================================================
+   TASK 3: Header — 玻璃拟态 + Logo + 天气 + 时间 + 主题切换 + 全屏
+   ===================================================================== */
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 0 28px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.header-left { display: flex; align-items: center; gap: 14px; }
+
+.logo {
+    width: 38px; height: 38px;
+    background: var(--gradient-blue);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: #fff;
+    box-shadow: var(--shadow-glow-blue);
+    animation: borderBreathe 4s ease-in-out infinite;
+    position: relative;
+}
+
+.logo::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 12px;
+    background: var(--gradient-blue);
+    opacity: 0.3;
+    filter: blur(8px);
+    z-index: -1;
+    animation: borderBreathe 4s ease-in-out infinite reverse;
+}
+
+.header-title h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.5px; }
+.header-title span { font-size: 11px; color: var(--text-muted); }
+
+.header-center { display: flex; align-items: center; gap: 10px; }
+
+.header-right { display: flex; align-items: center; gap: 12px; }
+
+.live-badge {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 12px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    color: var(--accent-green);
+}
+
+.live-badge .pulse-dot { background: var(--accent-green); color: var(--accent-green); }
+
+.datetime-display {
+    font-size: 13px; color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.3px;
+}
+
+.weather-widget {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    font-size: 12px; color: var(--text-secondary);
+}
+
+.weather-icon { font-size: 16px; }
+.weather-temp { font-weight: 600; color: var(--text-primary); }
+
+.header-btn {
+    width: 34px; height: 34px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition-fast);
+    font-size: 15px;
+}
+
+.header-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); background: rgba(59,130,246,0.08); }
+
+.theme-label {
+    font-size: 11px; color: var(--text-muted);
+    margin-right: 4px;
+}
+
+/* =====================================================================
+   TASK 6: Tab 导航系统 — 4 Tab + 指示器 + 快捷键
+   ===================================================================== */
+.tab-bar {
+    position: relative;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 28px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--glass-border);
+    height: 46px;
+}
+
+.tab-btn {
+    position: relative;
+    padding: 0 20px;
+    height: 100%;
+    display: flex; align-items: center; gap: 8px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    white-space: nowrap;
+}
+
+.tab-btn:hover { color: var(--text-secondary); }
+
+.tab-btn.active { color: var(--accent-blue); }
+
+.tab-btn .tab-icon { font-size: 16px; }
+
+.tab-btn .tab-shortcut {
+    font-size: 10px;
+    padding: 1px 5px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    color: var(--text-muted);
+    font-family: monospace;
+}
+
+.tab-btn.active .tab-shortcut {
+    background: rgba(59,130,246,0.15);
+    border-color: rgba(59,130,246,0.3);
+    color: var(--accent-blue);
+}
+
+.tab-indicator {
+    position: absolute;
+    bottom: 0;
+    height: 2px;
+    background: var(--gradient-blue);
+    border-radius: 2px 2px 0 0;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 12px rgba(59,130,246,0.4);
+}
+
+.tab-bar-right {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; color: var(--text-muted);
+}
+
+/* === Main Content Area === */
+.main-content {
+    position: relative;
+    z-index: 2;
+    padding: 20px 28px 40px;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+/* =====================================================================
+   TASK 4: Tab1 集团总览 — KPI + 排名 + 趋势 + Ticker
+   ===================================================================== */
+.kpi-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.kpi-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: var(--transition);
+}
+
+.kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+}
+
+.kpi-card:nth-child(1)::before { background: var(--gradient-blue); }
+.kpi-card:nth-child(2)::before { background: var(--gradient-green); }
+.kpi-card:nth-child(3)::before { background: var(--gradient-orange); }
+.kpi-card:nth-child(4)::before { background: var(--gradient-purple); }
+.kpi-card:nth-child(5)::before { background: var(--gradient-pink); }
+
+.kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-glow-blue); }
+
+.kpi-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.kpi-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+.kpi-icon { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.kpi-card:nth-child(1) .kpi-icon { background: rgba(59,130,246,0.15); }
+.kpi-card:nth-child(2) .kpi-icon { background: rgba(16,185,129,0.15); }
+.kpi-card:nth-child(3) .kpi-icon { background: rgba(245,158,11,0.15); }
+.kpi-card:nth-child(4) .kpi-icon { background: rgba(139,92,246,0.15); }
+.kpi-card:nth-child(5) .kpi-icon { background: rgba(236,72,153,0.15); }
+.kpi-card:nth-child(1) .kpi-val { color: var(--accent-blue); }
+.kpi-card:nth-child(2) .kpi-val { color: var(--accent-green); }
+.kpi-card:nth-child(3) .kpi-val { color: var(--accent-orange); }
+.kpi-card:nth-child(4) .kpi-val { color: var(--accent-purple); }
+.kpi-card:nth-child(5) .kpi-val { color: var(--accent-pink); }
+.kpi-val { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+.kpi-trend { display: flex; align-items: center; gap: 4px; font-size: 11px; }
+.kpi-trend.up { color: var(--accent-red); }
+.kpi-trend.down { color: var(--accent-green); }
+.kpi-trend span { color: var(--text-muted); }
+
+/* === Charts Row === */
+.charts-row {
+    display: grid;
+    grid-template-columns: 5fr 3fr;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.chart-panel {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    transition: var(--transition);
+}
+
+.chart-panel:hover { border-color: rgba(59,130,246,0.2); }
+
+.panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.panel-title { font-size: 14px; font-weight: 600; }
+
+.chart-area { position: relative; height: 240px; }
+.chart-area canvas { width: 100% !important; height: 100% !important; }
+
+/* === Rank List === */
+.rank-list { display: flex; flex-direction: column; gap: 8px; }
+
+.rank-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px;
+    background: var(--bg-input);
+    border-radius: var(--radius-sm);
+    transition: var(--transition-fast);
+}
+
+.rank-item:hover { background: rgba(59,130,246,0.06); }
+
+.rank-badge {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800;
+    background: var(--bg-card-solid);
+    color: var(--text-muted);
+}
+
+.rank-item:nth-child(1) .rank-badge { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #000; }
+.rank-item:nth-child(2) .rank-badge { background: linear-gradient(135deg, #94a3b8, #cbd5e1); color: #000; }
+.rank-item:nth-child(3) .rank-badge { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; }
+
+.rank-name { flex: 1; font-size: 12px; font-weight: 500; }
+.rank-bar-wrap { width: 80px; height: 6px; background: var(--bg-primary); border-radius: 3px; overflow: hidden; }
+.rank-bar { height: 100%; border-radius: 3px; transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+.rank-val { font-size: 12px; font-weight: 700; color: var(--accent-green); font-variant-numeric: tabular-nums; min-width: 55px; text-align: right; }
+
+/* === Revenue Ticker === */
+.ticker-bar {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 10px 20px;
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 20px;
+}
+
+.ticker-label {
+    font-size: 11px; font-weight: 700;
+    color: var(--accent-green);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    padding: 3px 10px;
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 4px;
+}
+
+.ticker-items { flex: 1; overflow: hidden; }
+
+/* =====================================================================
+   TASK 7: Tab2 门店详情 — 选择器 + KPI + 图表 + 雷达 + 桌台
+   ===================================================================== */
+.store-selector {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 18px;
+}
+
+.store-select {
+    padding: 8px 14px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+    transition: var(--transition-fast);
+    min-width: 220px;
+}
+
+.store-select:focus { border-color: var(--accent-blue); }
+.store-select option { background: var(--bg-card-solid); color: var(--text-primary); }
+
+/* === Radar Chart === */
+.radar-wrap { position: relative; height: 220px; }
+
+/* === Bottom 3-Column Grid === */
+.bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+/* === Dish List === */
+.dish-list { display: flex; flex-direction: column; gap: 8px; }
+.dish-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    background: var(--bg-input);
+    border-radius: var(--radius-sm);
+    transition: var(--transition-fast);
+}
+.dish-item:hover { background: rgba(59,130,246,0.06); }
+.dish-rank {
+    width: 22px; height: 22px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800;
+    background: var(--bg-card-solid); color: var(--text-muted);
+}
+.dish-item:nth-child(1) .dish-rank { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #000; }
+.dish-item:nth-child(2) .dish-rank { background: linear-gradient(135deg, #94a3b8, #cbd5e1); color: #000; }
+.dish-item:nth-child(3) .dish-rank { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; }
+.dish-info { flex: 1; }
+.dish-name { font-size: 12px; font-weight: 500; }
+.dish-cat { font-size: 10px; color: var(--text-muted); }
+.dish-sales { font-size: 13px; font-weight: 700; color: var(--accent-orange); }
+.dish-count { font-size: 10px; color: var(--text-muted); text-align: right; }
+
+/* === Order Feed === */
+.order-feed { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+.order-feed::-webkit-scrollbar { width: 3px; }
+.order-feed::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+.order-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    background: var(--bg-input);
+    border-radius: var(--radius-sm);
+    animation: slideInLeft 0.3s ease;
+}
+@keyframes slideInLeft { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+.order-badge { padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+.order-badge.dine-in { background: rgba(59,130,246,0.15); color: var(--accent-blue); }
+.order-badge.takeout { background: rgba(245,158,11,0.15); color: var(--accent-orange); }
+.order-badge.delivery { background: rgba(139,92,246,0.15); color: var(--accent-purple); }
+.order-meta { flex: 1; }
+.order-id { font-size: 11px; color: var(--text-muted); font-family: monospace; }
+.order-items { font-size: 12px; }
+.order-amount { font-size: 13px; font-weight: 700; color: var(--accent-green); }
+.order-time { font-size: 10px; color: var(--text-muted); }
+
+/* === Table Grid === */
+.table-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.table-cell {
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2px; font-size: 11px;
+    transition: var(--transition-fast);
+    cursor: default;
+}
+.table-cell.free { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); color: var(--accent-green); }
+.table-cell.occupied { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); color: var(--accent-red); }
+.table-cell.reserved { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); color: var(--accent-orange); }
+.table-num { font-weight: 800; font-size: 14px; }
+.table-cap { font-size: 9px; opacity: 0.7; }
+.table-timer { font-size: 9px; opacity: 0.8; }
+
+.table-legend {
+    display: flex; gap: 14px; margin-top: 10px; justify-content: center;
+}
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-secondary); }
+.legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+/* =====================================================================
+   TASK 9: Tab3 地域分布 — SVG 中国地图 + 飞线 + 城市面板
+   ===================================================================== */
+.geo-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.map-container {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    min-height: 520px;
+}
+
+
+.city-panel {
+    display: flex; flex-direction: column; gap: 10px;
+}
+
+.city-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.city-card:hover, .city-card.active {
+    border-color: var(--accent-blue);
+    box-shadow: var(--shadow-glow-blue);
+}
+
+.city-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.city-name { font-size: 14px; font-weight: 700; }
+.city-dot { width: 10px; height: 10px; border-radius: 50%; animation: pulseRing 2s ease-out infinite; }
+.city-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.city-stat { background: var(--bg-input); border-radius: 6px; padding: 6px 8px; }
+.city-stat-label { font-size: 10px; color: var(--text-muted); }
+.city-stat-val { font-size: 14px; font-weight: 700; }
+
+/* =====================================================================
+   TASK 5: Tab4 深度分析 — 洞察 + 预警 + 建议 + 热力图 + 预测
+   ===================================================================== */
+.analysis-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.insight-list { display: flex; flex-direction: column; gap: 8px; }
+.insight-card {
+    display: flex; gap: 12px;
+    padding: 12px 14px;
+    background: var(--bg-input);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--accent-blue);
+    transition: var(--transition-fast);
+}
+.insight-card:hover { background: rgba(59,130,246,0.06); }
+.insight-card.warn { border-left-color: var(--accent-orange); }
+.insight-card.danger { border-left-color: var(--accent-red); }
+.insight-card.success { border-left-color: var(--accent-green); }
+.insight-icon { font-size: 20px; flex-shrink: 0; }
+.insight-body { flex: 1; }
+.insight-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.insight-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+.insight-time { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+
+/* === Anomaly Alerts === */
+.alert-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    background: var(--bg-input);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--accent-red);
+}
+.alert-item.warn { border-left-color: var(--accent-orange); }
+.alert-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.alert-item.critical .alert-dot { background: var(--accent-red); }
+.alert-item.warn .alert-dot { background: var(--accent-orange); }
+.alert-text { flex: 1; font-size: 12px; }
+.alert-time { font-size: 10px; color: var(--text-muted); }
+
+/* === Recommendation Cards === */
+.rec-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rec-card {
+    padding: 14px;
+    background: var(--bg-input);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    transition: var(--transition-fast);
+}
+.rec-card:hover { border-color: var(--accent-blue); }
+.rec-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.rec-card-icon { font-size: 18px; }
+.rec-card-title { font-size: 13px; font-weight: 600; }
+.rec-card-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+.rec-card-impact { margin-top: 8px; font-size: 11px; font-weight: 600; color: var(--accent-green); }
+
+/* === Time Heatmap === */
+.heatmap-container { overflow-x: auto; }
+.heatmap-grid {
+    display: grid;
+    grid-template-columns: 50px repeat(24, 1fr);
+    gap: 2px;
+    min-width: 700px;
+}
+
+.heatmap-cell {
+    aspect-ratio: 1.6;
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; color: rgba(255,255,255,0.7);
+    transition: var(--transition-fast);
+    cursor: default;
+    min-height: 22px;
+}
+
+.heatmap-cell:hover { transform: scale(1.2); z-index: 2; }
+
+.heatmap-label {
+    display: flex; align-items: center;
+    font-size: 11px; color: var(--text-muted);
+    padding-right: 6px;
+    justify-content: flex-end;
+}
+
+.heatmap-hour {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: var(--text-muted);
+}
+
+/* === Prediction Table === */
+.pred-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 4px;
+}
+
+.pred-table th {
+    font-size: 11px; font-weight: 600;
+    color: var(--text-muted);
+    text-align: left;
+    padding: 6px 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.pred-table td {
+    font-size: 12px;
+    padding: 8px 10px;
+    background: var(--bg-input);
+}
+
+.pred-table tr td:first-child { border-radius: 6px 0 0 6px; }
+.pred-table tr td:last-child { border-radius: 0 6px 6px 0; }
+
+.confidence-bar {
+    width: 60px; height: 5px;
+    background: var(--bg-primary);
+    border-radius: 3px;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 6px;
+}
+
+.confidence-fill { height: 100%; border-radius: 3px; }
+
+/* === Full-width Charts === */
+.full-chart {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 20px;
+}
+
+/* =====================================================================
+   TASK 8: 响应式 + 骨架屏
+   ===================================================================== */
+.skeleton-row { display: grid; grid-template-columns: repeat(5,1fr); gap: 14px; margin-bottom: 20px; }
+.skeleton-card {
+    height: 120px;
+    background: linear-gradient(90deg, var(--bg-card-solid) 25%, var(--bg-card-hover) 50%, var(--bg-card-solid) 75%);
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.5s ease-in-out infinite;
+    border-radius: var(--radius);
+}
+
+.skeleton-chart { height: 260px; border-radius: var(--radius); }
+
+.loading-screen {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg-primary);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 20px;
+    transition: opacity 0.5s ease;
+}
+
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+
+.loading-spinner {
+    width: 48px; height: 48px;
+    border: 3px solid var(--border-color);
+    border-top-color: var(--accent-blue);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-text { font-size: 14px; color: var(--text-secondary); letter-spacing: 1px; }
+
+@media (max-width: 1200px) {
+    .kpi-row { grid-template-columns: repeat(3, 1fr); }
+    .charts-row { grid-template-columns: 1fr; }
+    .bottom-grid { grid-template-columns: 1fr; }
+    .analysis-grid { grid-template-columns: 1fr; }
+    .geo-layout { grid-template-columns: 1fr; }
+    .rec-cards { grid-template-columns: 1fr; }
+}
+
+/* =====================================================================
+   改造 1: 集团总览 — 英雄级大数字 + 大气布局
+   ===================================================================== */
+.hero-kpi {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.hero-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: 28px 30px;
+    position: relative;
+    overflow: hidden;
+    transition: var(--transition);
+}
+
+.hero-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+}
+
+.hero-card:nth-child(1)::before { background: var(--gradient-blue); }
+.hero-card:nth-child(2)::before { background: var(--gradient-green); }
+.hero-card:nth-child(3)::before { background: var(--gradient-orange); }
+
+.hero-card::after {
+    content: '';
+    position: absolute;
+    top: -50%; right: -30%;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    opacity: 0.06;
+}
+
+.hero-card:nth-child(1)::after { background: var(--accent-blue); }
+.hero-card:nth-child(2)::after { background: var(--accent-green); }
+.hero-card:nth-child(3)::after { background: var(--accent-orange); }
+
+.hero-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-glow-blue);
+    cursor: pointer;
+}
+
+.hero-card.selected {
+    border-color: var(--accent-blue);
+    box-shadow: var(--shadow-glow-blue), inset 0 0 30px rgba(59,130,246,0.05);
+}
+
+.hero-card.selected::before {
+    height: 4px;
+    filter: brightness(1.3);
+}
+
+.hero-click-hint {
+    font-size: 10px;
+    color: var(--text-muted);
+    opacity: 0;
+    transition: var(--transition-fast);
+}
+
+.hero-card:hover .hero-click-hint { opacity: 1; }
+
+.hero-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+}
+
+.hero-label-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+}
+
+.hero-card:nth-child(1) .hero-label-icon { background: rgba(59,130,246,0.15); }
+.hero-card:nth-child(2) .hero-label-icon { background: rgba(16,185,129,0.15); }
+.hero-card:nth-child(3) .hero-label-icon { background: rgba(245,158,11,0.15); }
+
+.hero-value {
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 10px;
+}
+
+.hero-card:nth-child(1) .hero-value { color: var(--accent-blue); }
+.hero-card:nth-child(2) .hero-value { color: var(--accent-green); }
+.hero-card:nth-child(3) .hero-value { color: var(--accent-orange); }
+
+.hero-sub {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 13px; color: var(--text-muted);
+}
+
+.hero-trend {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px; font-weight: 700;
+}
+
+.hero-trend.up { background: rgba(239,68,68,0.12); color: var(--accent-red); }
+.hero-trend.down { background: rgba(16,185,129,0.12); color: var(--accent-green); }
+
+.sub-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.sub-kpi {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex; align-items: center; gap: 14px;
+    transition: var(--transition);
+}
+
+.sub-kpi:hover { transform: translateY(-2px); border-color: var(--accent-blue); }
+
+.sub-kpi-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.sub-kpi-text { flex: 1; }
+.sub-kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
+.sub-kpi-val { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sub-kpi-trend { font-size: 11px; margin-top: 2px; }
+.sub-kpi-trend.up { color: var(--accent-red); }
+.sub-kpi-trend.down { color: var(--accent-green); }
+
+.big-charts-row {
+    display: grid;
+    grid-template-columns: 7fr 4fr;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.big-chart-area { height: 300px; }
+
+/* =====================================================================
+   改造 2: 地域分布 — 增强地图样式
+   ===================================================================== */
+.geo-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.geo-stat-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    text-align: center;
+}
+
+.geo-stat-val { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+.geo-stat-label { font-size: 12px; color: var(--text-muted); }
+
+.city-grid-wrap {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.city-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.city-perf-card {
+    background: var(--bg-input);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    transition: var(--transition);
+    border-top: 3px solid var(--accent-blue);
+    position: relative;
+    overflow: hidden;
+}
+
+.city-perf-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 60px; height: 60px;
+    background: radial-gradient(circle, var(--accent-blue) 0%, transparent 70%);
+    opacity: 0.06;
+    pointer-events: none;
+}
+
+.city-perf-card:hover {
+    border-color: var(--accent-blue);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-glow-blue);
+}
+
+.city-perf-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.city-perf-name {
+    font-size: 15px; font-weight: 700;
+    display: flex; align-items: center; gap: 6px;
+}
+
+.city-perf-name .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    animation: pulseRing 2s ease-out infinite;
+}
+
+.city-perf-growth {
+    font-size: 12px; font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+.city-perf-growth.up {
+    background: rgba(239,68,68,0.12);
+    color: var(--accent-red);
+}
+
+.city-perf-growth.down {
+    background: rgba(34,197,94,0.12);
+    color: var(--accent-green);
+}
+
+.city-perf-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.city-perf-metric {
+    display: flex; flex-direction: column;
+}
+
+.city-perf-metric-label {
+    font-size: 10px; color: var(--text-muted);
+    margin-bottom: 2px;
+}
+
+.city-perf-metric-val {
+    font-size: 15px; font-weight: 700;
+    color: var(--text-primary);
+}
+
+.city-perf-bar {
+    margin-top: 10px;
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.city-perf-bar-inner {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+    transition: width 0.8s ease;
+}
+
+.geo-bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+/* =====================================================================
+   改造 3: 深度分析 — 清晰信息层级
+   ===================================================================== */
+.analysis-alert-bar {
+    background: linear-gradient(135deg, rgba(239,68,68,0.08), rgba(245,158,11,0.05));
+    border: 1px solid rgba(239,68,68,0.15);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 14px;
+}
+
+.alert-bar-icon { font-size: 24px; }
+.alert-bar-text { flex: 1; font-size: 13px; line-height: 1.6; }
+.alert-bar-text b { color: var(--accent-red); }
+.alert-bar-count {
+    font-size: 32px; font-weight: 900; color: var(--accent-red);
+    min-width: 60px; text-align: center;
+}
+
+.analysis-main-grid {
+    display: grid;
+    grid-template-columns: 5fr 3fr;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.insight-priority {
+    display: flex; flex-direction: column; gap: 10px;
+}
+
+.insight-hero {
+    background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(6,182,212,0.05));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    display: flex; gap: 16px;
+    transition: var(--transition);
+}
+
+.insight-hero:hover { border-color: var(--accent-blue); }
+
+.insight-hero-icon { font-size: 32px; flex-shrink: 0; }
+.insight-hero-body { flex: 1; }
+.insight-hero-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.insight-hero-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+.insight-hero-impact { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--accent-green); display: flex; align-items: center; gap: 6px; }
+
+.rec-sidebar { display: flex; flex-direction: column; gap: 10px; }
+
+.rec-compact {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    transition: var(--transition);
+}
+
+.rec-compact:hover { border-color: var(--accent-blue); transform: translateX(4px); }
+.rec-compact-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.rec-compact-icon { font-size: 18px; }
+.rec-compact-title { font-size: 13px; font-weight: 700; }
+.rec-compact-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+.rec-compact-impact { margin-top: 6px; font-size: 11px; font-weight: 700; color: var(--accent-green); }
+
+.analysis-bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .header { padding: 0 14px; }
+    .main-content { padding: 14px; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .tab-bar { overflow-x: auto; }
+    .weather-widget { display: none; }
+    .hero-kpi { grid-template-columns: 1fr; }
+    .sub-kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .geo-hero-grid { grid-template-columns: repeat(2, 1fr); }
+    .geo-main-layout { grid-template-columns: 1fr; }
+    .analysis-main-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<!-- Background Layers -->
+<canvas id="particleCanvas"></canvas>
+<div class="bg-grid"></div>
+<div class="bg-radials"></div>
+<div class="scanline-overlay"></div>
+
+<!-- Loading Screen -->
+<div class="loading-screen" id="loadingScreen">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">系统初始化中...</div>
+</div>
+
+<!-- =====================================================================
+     TASK 3: Header
+     ===================================================================== -->
+<header class="header">
+    <div class="header-left">
+        <div class="logo">餐</div>
+        <div class="header-title">
+            <h1>餐饮集团智慧大屏</h1>
+            <span>Smart Dashboard Engine v3.0</span>
+        </div>
+    </div>
+    <div class="header-center"></div>
+    <div class="header-right">
+        <div class="weather-widget" id="weatherWidget">
+            <span class="weather-icon" id="weatherIcon">☀️</span>
+            <span class="weather-temp" id="weatherTemp">26°C</span>
+            <span id="weatherCity">重庆</span>
+        </div>
+        <div class="live-badge">
+            <div class="pulse-dot"></div>
+            LIVE
+        </div>
+        <div class="datetime-display" id="datetimeDisplay"></div>
+        <span class="theme-label">主题</span>
+        <button class="header-btn" onclick="toggleTheme()" title="切换主题" id="themeBtn">🌙</button>
+        <button class="header-btn" onclick="toggleFullscreen()" title="全屏 (F11)">⛶</button>
+    </div>
+</header>
+
+<!-- =====================================================================
+     TASK 6: Tab Navigation
+     ===================================================================== -->
+<nav class="tab-bar" id="tabBar">
+    <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">
+        <span class="tab-icon">📊</span>
+        集团总览
+        <span class="tab-shortcut">1</span>
+    </button>
+    <button class="tab-btn" data-tab="store" onclick="switchTab('store')">
+        <span class="tab-icon">🏪</span>
+        门店详情
+        <span class="tab-shortcut">2</span>
+    </button>
+    <button class="tab-btn" data-tab="geo" onclick="switchTab('geo')">
+        <span class="tab-icon">🗺️</span>
+        地域分布
+        <span class="tab-shortcut">3</span>
+    </button>
+    <button class="tab-btn" data-tab="analysis" onclick="switchTab('analysis')">
+        <span class="tab-icon">🧠</span>
+        深度分析
+        <span class="tab-shortcut">4</span>
+    </button>
+    <div class="tab-indicator" id="tabIndicator"></div>
+    <div class="tab-bar-right">
+        <span>快捷键 1-4 切换 · F11 全屏</span>
+    </div>
+</nav>
+
+<!-- =====================================================================
+     MAIN CONTENT
+     ===================================================================== -->
+<main class="main-content">
+
+    <!-- ======== TAB 1: 集团总览 (改造: 英雄级大数字 + 大气布局) ======== -->
+    <div class="tab-content active" id="tab-overview">
+        <!-- Revenue Ticker -->
+        <div class="ticker-bar">
+            <div class="ticker-label">实时播报</div>
+            <div class="ticker-items ticker-wrap">
+                <div class="ticker-content" id="tickerContent"></div>
+            </div>
+        </div>
+
+        <!-- Hero KPI: 3 个大卡片 -->
+        <div class="hero-kpi" id="heroKpi"></div>
+
+        <!-- Sub KPIs: 4 个小卡片 -->
+        <div class="sub-kpi-row" id="subKpiRow"></div>
+
+        <!-- Big Charts: 趋势 + 排名 -->
+        <div class="big-charts-row">
+            <div class="chart-panel">
+                <div class="panel-head">
+                    <div class="panel-title" id="groupTrendTitle">集团营收趋势（多店叠加）</div>
+                    <div style="display:flex;gap:4px;background:var(--bg-input);padding:2px;border-radius:6px;">
+                        <button class="tab-btn active" onclick="switchGroupTrend(this,'revenue')" style="padding:4px 12px;font-size:11px;height:auto">📈 营收</button>
+                        <button class="tab-btn" onclick="switchGroupTrend(this,'orders')" style="padding:4px 12px;font-size:11px;height:auto">📦 订单</button>
+                        <button class="tab-btn" onclick="switchGroupTrend(this,'avgprice')" style="padding:4px 12px;font-size:11px;height:auto">🏷️ 客单价</button>
+                    </div>
+                </div>
+                <div class="big-chart-area"><canvas id="groupTrendChart"></canvas></div>
+            </div>
+            <div class="chart-panel">
+                <div class="panel-head">
+                    <div class="panel-title">门店营收排名</div>
+                </div>
+                <div class="rank-list" id="rankList" style="max-height:280px;overflow-y:auto"></div>
+            </div>
+        </div>
+
+        <!-- 实时订单双轴曲线图 -->
+        <div class="full-chart">
+            <div class="panel-head">
+                <div class="panel-title">今日实时订单走势</div>
+                <div style="display:flex;align-items:center;gap:16px;font-size:11px;">
+                    <span style="color:var(--accent-blue)">● 营收金额（左轴）</span>
+                    <span style="color:var(--accent-orange)">● 订单笔数（右轴）</span>
+                    <span style="color:var(--text-muted)" id="realtimeSummary"></span>
+                </div>
+            </div>
+            <div style="height:240px"><canvas id="realtimeOrderChart"></canvas></div>
+        </div>
+    </div>
+
+    <!-- ======== TAB 2: 门店详情 ======== -->
+    <div class="tab-content" id="tab-store">
+        <!-- Store Selector -->
+        <div class="store-selector">
+            <span style="font-size:13px;color:var(--text-secondary)">选择门店：</span>
+            <select class="store-select" id="storeSelect" onchange="switchStore(this.value)"></select>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-row" id="storeKpiRow"></div>
+
+        <!-- Charts: Revenue + Order Type + Radar -->
+        <div class="charts-row">
+            <div class="chart-panel">
+                <div class="panel-head">
+                    <div class="panel-title">营收趋势</div>
+                    <div style="display:flex;gap:4px;background:var(--bg-input);padding:2px;border-radius:6px;">
+                        <button class="tab-btn active" onclick="switchStoreChart(this,'today')" style="padding:4px 10px;font-size:11px;height:auto">今日</button>
+                        <button class="tab-btn" onclick="switchStoreChart(this,'week')" style="padding:4px 10px;font-size:11px;height:auto">本周</button>
+                        <button class="tab-btn" onclick="switchStoreChart(this,'month')" style="padding:4px 10px;font-size:11px;height:auto">本月</button>
+                    </div>
+                </div>
+                <div class="chart-area"><canvas id="storeRevenueChart"></canvas></div>
+            </div>
+            <div class="chart-panel">
+                <div class="panel-head">
+                    <div class="panel-title">订单类型分布</div>
+                </div>
+                <div class="chart-area"><canvas id="orderTypeChart"></canvas></div>
+            </div>
+        </div>
+
+        <!-- Radar + Bottom Grid -->
+        <div class="charts-row" style="grid-template-columns: 1fr 2fr;">
+            <div class="chart-panel">
+                <div class="panel-head"><div class="panel-title">门店能力雷达图</div></div>
+                <div class="radar-wrap"><canvas id="radarChart"></canvas></div>
+            </div>
+            <div class="chart-panel">
+                <div class="panel-head">
+                    <div class="panel-title">热销菜品 TOP 8</div>
+                </div>
+                <div class="dish-list" id="dishList"></div>
+            </div>
+        </div>
+
+        <div class="bottom-grid">
+            <div class="chart-panel">
+                <div class="panel-head">
+                    <div class="panel-title">实时订单</div>
+                    <div style="font-size:11px;color:var(--accent-green);display:flex;align-items:center;gap:4px"><div class="pulse-dot" style="background:var(--accent-green);color:var(--accent-green)"></div>LIVE</div>
+                </div>
+                <div class="order-feed" id="orderFeed"></div>
+            </div>
+            <div class="chart-panel">
+                <div class="panel-head">
+                    <div class="panel-title">桌台状态</div>
+                    <div style="font-size:12px;color:var(--text-muted)"><span id="tableOcc">0</span>/<span id="tableTotal">0</span> 在用</div>
+                </div>
+                <div class="table-grid" id="tableGrid"></div>
+                <div class="table-legend">
+                    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-green)"></div>空闲</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-red)"></div>在用</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-orange)"></div>预订</div>
+                </div>
+            </div>
+            <div class="chart-panel">
+                <div class="panel-head"><div class="panel-title">时段营收分布</div></div>
+                <div class="chart-area"><canvas id="hourlyChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======== TAB 3: 地域分布 (改造: 完整中国地图 + 15城市) ======== -->
+    <div class="tab-content" id="tab-geo">
+        <!-- 顶部汇总指标 -->
+        <div class="geo-hero-grid" id="geoHeroGrid"></div>
+
+        <!-- 主体: 城市业绩矩阵 -->
+        <div class="city-grid-wrap">
+            <div class="panel-head"><div class="panel-title">城市业绩矩阵</div></div>
+            <div class="city-grid" id="cityGrid"></div>
+        </div>
+
+        <!-- 底部: 分区汇总 + 排名 -->
+        <div class="geo-bottom-row">
+            <div class="chart-panel">
+                <div class="panel-head"><div class="panel-title">区域营收占比</div></div>
+                <div class="chart-area" style="height:180px"><canvas id="regionPieChart"></canvas></div>
+                <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--glass-border)">
+                    <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px">区域营收对比（万元）</div>
+                    <div class="chart-area" style="height:220px"><canvas id="regionBarChart"></canvas></div>
+                </div>
+            </div>
+            <div class="chart-panel">
+                <div class="panel-head"><div class="panel-title">城市营收排名</div></div>
+                <div class="rank-list" id="cityRankList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======== TAB 4: 深度分析 (改造: 清晰信息层级) ======== -->
+    <div class="tab-content" id="tab-analysis">
+        <!-- 第一层: 预警横幅 — 最紧急的信息一眼看到 -->
+        <div class="analysis-alert-bar" id="alertBanner"></div>
+
+        <!-- 第二层: 主体 — AI洞察(主) + 经营建议(辅) -->
+        <div class="analysis-main-grid">
+            <div class="chart-panel">
+                <div class="panel-head"><div class="panel-title">AI 智能洞察</div></div>
+                <div class="insight-priority" id="insightList"></div>
+            </div>
+            <div class="chart-panel">
+                <div class="panel-head"><div class="panel-title">经营建议</div></div>
+                <div class="rec-sidebar" id="recSidebar"></div>
+            </div>
+        </div>
+
+        <!-- 第三层: 数据深度 — 热力图 + 预测 -->
+        <div class="analysis-bottom-grid">
+            <div class="chart-panel">
+                <div class="panel-head"><div class="panel-title">时段热力图（近7天 × 24小时）</div></div>
+                <div class="heatmap-container" id="heatmapContainer"></div>
+            </div>
+            <div class="chart-panel">
+                <div class="panel-head"><div class="panel-title">营收预测（未来7天）</div></div>
+                <div class="chart-area" style="height:220px"><canvas id="predictChart"></canvas></div>
+                <div id="predTable" style="margin-top:14px"></div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- =====================================================================
+     JAVASCRIPT
+     ===================================================================== -->
+<script>
+/* =====================================================================
+   TASK 8: 完整数据层 — 6家门店多维数据
+   ===================================================================== */
+/* =====================================================================
+   数据层 — 15城市 20家门店
+   ===================================================================== */
+function _h(base){return Array.from({length:24},(_,i)=>{const p=[0.3,0.2,0.4,0.7,1.2,1.0,0.9,0.8,0.7,0.6,0.5,0.4,0.5,0.7,1.0,1.2,1.4,1.3,1.1,0.9,0.7,0.5,0.35,0.2];return Math.round(base*p[i]*(0.85+Math.random()*0.3));});}
+function _w(base){return Array.from({length:7},(_,i)=>i<4?Math.round(base*(0.8+Math.random()*0.4)):0);}
+function _m(base){return Array.from({length:6},(_,i)=>Math.round(base*22*(0.85+i*0.06+Math.random()*0.1)));}
+function _ot(d,t,dl){return{dineIn:d,takeout:t,delivery:dl};}
+function _d(){return[{name:'经典牛油锅底',cat:'锅底',sales:12800,count:186},{name:'鲜切黄喉',cat:'荤菜',sales:9600,count:160},{name:'手打虾滑',cat:'荤菜',sales:8400,count:145},{name:'雪花肥牛',cat:'荤菜',sales:7800,count:130},{name:'鲜鸭血',cat:'荤菜',sales:5600,count:120},{name:'金针菇',cat:'素菜',sales:3200,count:110},{name:'红糖糍粑',cat:'小吃',sales:2800,count:98},{name:'冰粉',cat:'饮品',sales:2400,count:95}];}
+function _r(rv,sv,ef,sat,gr,rp){return{revenue:rv,service:sv,efficiency:ef,satisfaction:sat,growth:gr,repeat:rp};}
+
+const STORES = [
+    {id:'s1',name:'渝味火锅 · 旗舰店',short:'渝',city:'重庆',color:'#3b82f6',revenue:{today:28560,yesterday:25120,month:682400},orders:{today:342,yesterday:310,month:8240},avgPrice:83.5,customers:456,rating:4.8,tables:{total:28,occupied:22,reserved:3},dishes:_d(),hours:_h(320),week:_w(28560),month:_m(28560),orderTypes:_ot(186,98,58),radar:_r(92,88,85,95,78,82)},
+    {id:'s2',name:'渝味火锅 · 观音桥店',short:'渝',city:'重庆',color:'#10b981',revenue:{today:21300,yesterday:19800,month:512000},orders:{today:268,yesterday:245,month:6400},avgPrice:79.5,customers:342,rating:4.7,tables:{total:22,occupied:16,reserved:2},dishes:_d(),hours:_h(240),week:_w(21300),month:_m(21300),orderTypes:_ot(142,78,48),radar:_r(78,85,80,90,72,76)},
+    {id:'s3',name:'渝味火锅 · 沙坪坝店',short:'渝',city:'重庆',color:'#8b5cf6',revenue:{today:18900,yesterday:17200,month:445000},orders:{today:235,yesterday:218,month:5600},avgPrice:80.4,customers:298,rating:4.6,tables:{total:20,occupied:14,reserved:1},dishes:_d(),hours:_h(210),week:_w(18900),month:_m(18900),orderTypes:_ot(125,68,42),radar:_r(68,82,75,86,65,70)},
+    {id:'s4',name:'渝味火锅 · 成都春熙路店',short:'渝',city:'成都',color:'#f59e0b',revenue:{today:32100,yesterday:29800,month:756000},orders:{today:398,yesterday:365,month:9500},avgPrice:80.7,customers:512,rating:4.9,tables:{total:32,occupied:28,reserved:2},dishes:_d(),hours:_h(360),week:_w(32100),month:_m(32100),orderTypes:_ot(218,112,68),radar:_r(96,94,90,97,88,90)},
+    {id:'s5',name:'渝味火锅 · 武汉光谷店',short:'渝',city:'武汉',color:'#ec4899',revenue:{today:15800,yesterday:14200,month:372000},orders:{today:198,yesterday:180,month:4800},avgPrice:79.8,customers:248,rating:4.5,tables:{total:18,occupied:12,reserved:1},dishes:_d(),hours:_h(175),week:_w(15800),month:_m(15800),orderTypes:_ot(108,56,34),radar:_r(58,78,72,82,60,65)},
+    {id:'s6',name:'渝味火锅 · 上海南京路店',short:'渝',city:'上海',color:'#06b6d4',revenue:{today:35200,yesterday:32800,month:824000},orders:{today:420,yesterday:392,month:10200},avgPrice:83.8,customers:548,rating:4.8,tables:{total:35,occupied:30,reserved:3},dishes:_d(),hours:_h(400),week:_w(35200),month:_m(35200),orderTypes:_ot(232,118,70),radar:_r(98,92,88,96,85,88)},
+    {id:'s7',name:'渝味火锅 · 北京三里屯店',short:'渝',city:'北京',color:'#ef4444',revenue:{today:38600,yesterday:35200,month:892000},orders:{today:456,yesterday:420,month:11000},avgPrice:84.6,customers:588,rating:4.9,tables:{total:36,occupied:31,reserved:3},dishes:_d(),hours:_h(430),week:_w(38600),month:_m(38600),orderTypes:_ot(248,128,80),radar:_r(97,95,92,98,90,91)},
+    {id:'s8',name:'渝味火锅 · 广州天河店',short:'渝',city:'广州',color:'#eab308',revenue:{today:26800,yesterday:24500,month:628000},orders:{today:328,yesterday:300,month:7900},avgPrice:81.7,customers:420,rating:4.7,tables:{total:26,occupied:20,reserved:2},dishes:_d(),hours:_h(300),week:_w(26800),month:_m(26800),orderTypes:_ot(176,92,60),radar:_r(82,86,80,90,75,78)},
+    {id:'s9',name:'渝味火锅 · 深圳华强北店',short:'渝',city:'深圳',color:'#14b8a6',revenue:{today:29400,yesterday:27100,month:686000},orders:{today:358,yesterday:330,month:8600},avgPrice:82.1,customers:462,rating:4.7,tables:{total:28,occupied:23,reserved:2},dishes:_d(),hours:_h(330),week:_w(29400),month:_m(29400),orderTypes:_ot(194,102,62),radar:_r(85,84,82,91,77,80)},
+    {id:'s10',name:'渝味火锅 · 杭州西湖店',short:'渝',city:'杭州',color:'#a855f7',revenue:{today:24200,yesterday:22000,month:568000},orders:{today:298,yesterday:272,month:7200},avgPrice:81.2,customers:385,rating:4.8,tables:{total:24,occupied:19,reserved:2},dishes:_d(),hours:_h(270),week:_w(24200),month:_m(24200),orderTypes:_ot(162,84,52),radar:_r(76,90,78,93,72,80)},
+    {id:'s11',name:'渝味火锅 · 南京新街口店',short:'渝',city:'南京',color:'#f97316',revenue:{today:22100,yesterday:20000,month:518000},orders:{today:272,yesterday:248,month:6600},avgPrice:81.3,customers:348,rating:4.6,tables:{total:22,occupied:17,reserved:1},dishes:_d(),hours:_h(250),week:_w(22100),month:_m(22100),orderTypes:_ot(148,76,48),radar:_r(72,82,76,88,68,74)},
+    {id:'s12',name:'渝味火锅 · 长沙五一广场店',short:'渝',city:'长沙',color:'#e11d48',revenue:{today:25600,yesterday:23200,month:598000},orders:{today:312,yesterday:286,month:7500},avgPrice:82.1,customers:402,rating:4.7,tables:{total:25,occupied:20,reserved:2},dishes:_d(),hours:_h(285),week:_w(25600),month:_m(25600),orderTypes:_ot(168,88,56),radar:_r(80,85,79,91,73,77)},
+    {id:'s13',name:'渝味火锅 · 西安大雁塔店',short:'渝',city:'西安',color:'#d946ef',revenue:{today:19800,yesterday:18000,month:462000},orders:{today:245,yesterday:224,month:5900},avgPrice:80.8,customers:310,rating:4.6,tables:{total:20,occupied:15,reserved:1},dishes:_d(),hours:_h(220),week:_w(19800),month:_m(19800),orderTypes:_ot(132,68,45),radar:_r(65,80,74,85,62,68)},
+    {id:'s14',name:'渝味火锅 · 天津意式风情街店',short:'渝',city:'天津',color:'#0ea5e9',revenue:{today:17200,yesterday:15800,month:402000},orders:{today:215,yesterday:198,month:5200},avgPrice:80.0,customers:272,rating:4.5,tables:{total:18,occupied:13,reserved:1},dishes:_d(),hours:_h(190),week:_w(17200),month:_m(17200),orderTypes:_ot(116,60,39),radar:_r(60,76,70,82,58,63)},
+    {id:'s15',name:'渝味火锅 · 郑州二七广场店',short:'渝',city:'郑州',color:'#84cc16',revenue:{today:16500,yesterday:15000,month:386000},orders:{today:205,yesterday:188,month:5000},avgPrice:80.5,customers:260,rating:4.5,tables:{total:18,occupied:12,reserved:1},dishes:_d(),hours:_h(182),week:_w(16500),month:_m(16500),orderTypes:_ot(110,58,37),radar:_r(58,75,68,80,55,62)},
+    {id:'s16',name:'渝味火锅 · 厦门中山路店',short:'渝',city:'厦门',color:'#06b6d4',revenue:{today:20500,yesterday:18800,month:478000},orders:{today:252,yesterday:232,month:6100},avgPrice:81.3,customers:322,rating:4.7,tables:{total:21,occupied:16,reserved:2},dishes:_d(),hours:_h(228),week:_w(20500),month:_m(20500),orderTypes:_ot(136,72,44),radar:_r(70,86,76,90,66,74)},
+    {id:'s17',name:'渝味火锅 · 青岛台东店',short:'渝',city:'青岛',color:'#6366f1',revenue:{today:18200,yesterday:16600,month:424000},orders:{today:225,yesterday:206,month:5400},avgPrice:80.9,customers:286,rating:4.6,tables:{total:19,occupied:14,reserved:1},dishes:_d(),hours:_h(200),week:_w(18200),month:_m(18200),orderTypes:_ot(122,64,39),radar:_r(62,79,72,84,60,66)},
+    {id:'s18',name:'渝味火锅 · 沈阳中街店',short:'渝',city:'沈阳',color:'#78716c',revenue:{today:14800,yesterday:13500,month:348000},orders:{today:185,yesterday:168,month:4500},avgPrice:80.0,customers:238,rating:4.4,tables:{total:16,occupied:11,reserved:1},dishes:_d(),hours:_h(165),week:_w(14800),month:_m(14800),orderTypes:_ot(100,52,33),radar:_r(52,72,66,78,50,58)},
+    {id:'s19',name:'渝味火锅 · 昆明南屏街店',short:'渝',city:'昆明',color:'#22c55e',revenue:{today:15200,yesterday:13800,month:356000},orders:{today:190,yesterday:172,month:4600},avgPrice:80.0,customers:242,rating:4.5,tables:{total:17,occupied:12,reserved:1},dishes:_d(),hours:_h(168),week:_w(15200),month:_m(15200),orderTypes:_ot(102,54,34),radar:_r(54,74,68,80,52,60)},
+    {id:'s20',name:'渝味火锅 · 哈尔滨中央大街店',short:'渝',city:'哈尔滨',color:'#64748b',revenue:{today:13500,yesterday:12200,month:316000},orders:{today:168,yesterday:152,month:4100},avgPrice:80.4,customers:215,rating:4.4,tables:{total:15,occupied:10,reserved:1},dishes:_d(),hours:_h(150),week:_w(13500),month:_m(13500),orderTypes:_ot(90,48,30),radar:_r(48,70,64,76,46,55)}
+];
+
+/* 城市汇总 */
+const CITIES_MAP = {};
+STORES.forEach(s => {
+    if (!CITIES_MAP[s.city]) CITIES_MAP[s.city] = { name:s.city, stores:0, revenue:0, orders:0, color:s.color, lng:0, lat:0 };
+    CITIES_MAP[s.city].stores++;
+    CITIES_MAP[s.city].revenue += s.revenue.today;
+    CITIES_MAP[s.city].orders += s.orders.today;
+});
+const CITY_COORDS = {
+    '重庆':{lng:106.5,lat:29.5},'成都':{lng:104.0,lat:30.6},'武汉':{lng:114.3,lat:30.6},
+    '上海':{lng:121.5,lat:31.2},'北京':{lng:116.4,lat:39.9},'广州':{lng:113.3,lat:23.1},
+    '深圳':{lng:114.1,lat:22.5},'杭州':{lng:120.2,lat:30.3},'南京':{lng:118.8,lat:32.1},
+    '长沙':{lng:113.0,lat:28.2},'西安':{lng:108.9,lat:34.3},'天津':{lng:117.2,lat:39.1},
+    '郑州':{lng:113.7,lat:34.8},'厦门':{lng:118.1,lat:24.5},'青岛':{lng:120.4,lat:36.1},
+    '沈阳':{lng:123.4,lat:41.8},'昆明':{lng:102.7,lat:25.0},'哈尔滨':{lng:126.6,lat:45.8}
+};
+const CITIES = Object.values(CITIES_MAP).map(c => ({...c, ...CITY_COORDS[c.name]}));
+
+/* 飞线: 从重庆总部辐射到各城市 */
+/* Day names */
+const DAY_NAMES = ['周一','周二','周三','周四','周五','周六','周日'];
+const MONTH_NAMES = ['1月','2月','3月','4月','5月','6月'];
+
+let currentStore = STORES[0];
+let charts = {};
+let groupTrendMode = 'revenue';
+let _timers = [];        // interval/timeout IDs for cleanup
+let _particleRaf = null; // requestAnimationFrame ID for particle loop
+let _pageVisible = true; // visibility state
+
+/* =====================================================================
+   TASK 10: 粒子背景 Canvas
+   ===================================================================== */
+(function initParticles() {
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+
+    function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+    }
+
+    function createParticles() {
+        particles = [];
+        const count = Math.floor(W * H / 18000);
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                vx: (Math.random() - 0.5) * 0.4,
+                vy: (Math.random() - 0.5) * 0.4,
+                r: Math.random() * 1.5 + 0.5,
+                alpha: Math.random() * 0.5 + 0.2
+            });
+        }
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, W, H);
+        const style = getComputedStyle(document.documentElement);
+        const pc = style.getPropertyValue('--particle-color').trim() || 'rgba(59,130,246,0.5)';
+
+        /* Draw connections */
+        ctx.strokeStyle = pc.replace(/[\d.]+\)$/, '0.08)');
+        ctx.lineWidth = 0.5;
+        for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+                const dx = particles[i].x - particles[j].x;
+                const dy = particles[i].y - particles[j].y;
+                const dist = dx * dx + dy * dy;
+                if (dist < 22500) {
+                    ctx.beginPath();
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        /* Draw particles */
+        for (const p of particles) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = pc.replace(/[\d.]+\)$/, p.alpha + ')');
+            ctx.fill();
+        }
+    }
+
+    function update() {
+        for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0) p.x = W;
+            if (p.x > W) p.x = 0;
+            if (p.y < 0) p.y = H;
+            if (p.y > H) p.y = 0;
+        }
+    }
+
+    function loop() {
+        if (!_pageVisible) { _particleRaf = null; return; }
+        update();
+        draw();
+        _particleRaf = requestAnimationFrame(loop);
+    }
+
+    resize();
+    createParticles();
+    loop();
+    window.addEventListener('resize', () => { resize(); createParticles(); });
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!_particleRaf)loop();});
+})();
+
+/* =====================================================================
+   TASK 3: Header — DateTime + Weather + Theme + Fullscreen
+   ===================================================================== */
+function updateDateTime() {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    document.getElementById('datetimeDisplay').textContent =
+        `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+}
+_timers.push(setInterval(updateDateTime, 1000));
+updateDateTime();
+
+/* Theme Toggle */
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'cyber' : 'dark';
+    html.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '🌙' : '⚡';
+    /* Rebuild charts with new colors */
+    setTimeout(() => {
+        renderGroupTrend();
+        if (document.getElementById('tab-store').classList.contains('active')) {
+            renderStoreRevenueChart('today');
+            renderOrderTypeChart();
+            renderRadarChart();
+        }
+    }, 100);
+}
+
+/* Fullscreen */
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(()=>{});
+    } else {
+        document.exitFullscreen();
+    }
+}
+
+/* Weather (simulated) */
+const WEATHER_DATA = [
+    {icon:'☀️',temp:'28°C',city:'重庆'},
+    {icon:'⛅',temp:'24°C',city:'重庆'},
+    {icon:'🌧️',temp:'19°C',city:'重庆'},
+    {icon:'☀️',temp:'26°C',city:'重庆'}
+];
+function updateWeather() {
+    const w = WEATHER_DATA[Math.floor(Math.random() * WEATHER_DATA.length)];
+    document.getElementById('weatherIcon').textContent = w.icon;
+    document.getElementById('weatherTemp').textContent = w.temp;
+    document.getElementById('weatherCity').textContent = w.city;
+}
+updateWeather();
+_timers.push(setInterval(updateWeather, 600000));
+
+/* =====================================================================
+   TASK 6: Tab Navigation
+   ===================================================================== */
+function switchTab(tabId) {
+    /* Update buttons */
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+    });
+    /* Update content */
+    document.querySelectorAll('.tab-content').forEach(el => {
+        el.classList.remove('active');
+    });
+    const target = document.getElementById('tab-' + tabId);
+    if (target) target.classList.add('active');
+    /* Move indicator */
+    updateTabIndicator(tabId);
+    /* Lazy render */
+    if (tabId === 'overview') { renderGroupTrend(); renderRankList(); renderRealtimeChart(); }
+    if (tabId === 'store') { renderStoreAll(); }
+    if (tabId === 'geo') { renderGeoHeroGrid(); renderCityGrid(); renderRegionPie(); renderCityRank(); }
+    if (tabId === 'analysis') { renderAnalysis(); }
+}
+
+function updateTabIndicator(tabId) {
+    const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+    const indicator = document.getElementById('tabIndicator');
+    if (btn && indicator) {
+        const bar = document.getElementById('tabBar');
+        const barRect = bar.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        indicator.style.left = (btnRect.left - barRect.left) + 'px';
+        indicator.style.width = btnRect.width + 'px';
+    }
+}
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    const tabMap = {'1':'overview','2':'store','3':'geo','4':'analysis'};
+    if (tabMap[e.key]) switchTab(tabMap[e.key]);
+    if (e.key === 'F11') { e.preventDefault(); toggleFullscreen(); }
+});
+
+/* Init indicator position */
+setTimeout(() => updateTabIndicator('overview'), 100);
+window.addEventListener('resize', () => {
+    const active = document.querySelector('.tab-btn.active[data-tab]');
+    if (active) updateTabIndicator(active.dataset.tab);
+});
+
+/* =====================================================================
+   TASK 4: Tab1 集团总览
+   ===================================================================== */
+
+/* Aggregate KPIs */
+/* 改造: 英雄级 KPI — 3个大卡片 + 4个辅助卡片 */
+/* Hero KPI — 点击联动趋势图 */
+let activeHeroKpi = 'revenue'; /* revenue | orders | avgprice */
+
+function renderHeroKPIs() {
+    const tr = STORES.reduce((s,t)=>s+t.revenue.today,0);
+    const to = STORES.reduce((s,t)=>s+t.orders.today,0);
+    const ap = Math.round(tr/to);
+    const pr = STORES.reduce((s,t)=>s+t.revenue.yesterday,0);
+    const po = STORES.reduce((s,t)=>s+t.orders.yesterday,0);
+    const rc = ((tr-pr)/pr*100).toFixed(1);
+    const oc = ((to-po)/po*100).toFixed(1);
+    const ac = ((ap - Math.round(pr/po)) / Math.round(pr/po) * 100).toFixed(1);
+
+    const cards = [
+        {key:'revenue', label:'集团总营收', value:`¥${(tr/10000).toFixed(1)}万`, icon:'💰', trend:rc, sub:`昨日 ¥${(pr/10000).toFixed(1)}万`},
+        {key:'orders', label:'集团总订单', value:to.toLocaleString(), icon:'📦', trend:oc, sub:`昨日 ${po.toLocaleString()} 单`},
+        {key:'avgprice', label:'平均客单价', value:`¥${ap}`, icon:'🏷️', trend:ac, sub:`覆盖 ${STORES.length} 家门店`}
+    ];
+
+    document.getElementById('heroKpi').innerHTML = cards.map((k,i) => `
+        <div class="hero-card card-enter ${activeHeroKpi===k.key?'selected':''}"
+             style="animation-delay:${i*0.1}s"
+             onclick="onHeroKpiClick('${k.key}')">
+            <div class="hero-label">
+                <div class="hero-label-icon">${k.icon}</div>
+                ${k.label}
+            </div>
+            <div class="hero-value num-scroll">${k.value}</div>
+            <div class="hero-sub">
+                <span class="hero-trend ${parseFloat(k.trend)>=0?'up':'down'}">
+                    ${parseFloat(k.trend)>0?'▲':'▼'} ${Math.abs(parseFloat(k.trend))}%
+                </span>
+                <span>${k.sub}</span>
+            </div>
+            <div class="hero-click-hint">点击查看趋势 →</div>
+        </div>
+    `).join('');
+}
+
+function onHeroKpiClick(key) {
+    activeHeroKpi = key;
+    /* 更新选中态 */
+    document.querySelectorAll('.hero-card').forEach((el,i) => {
+        el.classList.toggle('selected', ['revenue','orders','avgprice'][i] === key);
+    });
+    /* 联动趋势图 */
+    if (key === 'revenue') {
+        renderGroupTrend('revenue');
+        updateGroupTrendToggle('revenue');
+    } else if (key === 'orders') {
+        renderGroupTrend('orders');
+        updateGroupTrendToggle('orders');
+    } else {
+        renderGroupTrend('avgprice');
+        updateGroupTrendToggle('avgprice');
+    }
+}
+
+function updateGroupTrendToggle(mode) {
+    const btns = document.querySelectorAll('#tab-overview .chart-panel .tab-btn');
+    btns.forEach(b => b.classList.remove('active'));
+    if (mode === 'revenue' && btns[0]) btns[0].classList.add('active');
+    if (mode === 'orders' && btns[1]) btns[1].classList.add('active');
+    if (mode === 'avgprice' && btns[2]) btns[2].classList.add('active');
+}
+
+function renderSubKPIs() {
+    const sc = STORES.length;
+    const avgR = (STORES.reduce((s,t)=>s+t.rating,0)/sc).toFixed(1);
+    const totalOcc = STORES.reduce((s,t)=>s+t.tables.occupied,0);
+    const totalTbl = STORES.reduce((s,t)=>s+t.tables.total,0);
+    const occRate = Math.round(totalOcc/totalTbl*100);
+    const cities = new Set(STORES.map(s=>s.city)).size;
+
+    const kpis = [
+        {label:'门店总数', value:sc, icon:'🏢', trend:'0', bg:'rgba(139,92,246,0.1)', color:'var(--accent-purple)'},
+        {label:'覆盖城市', value:cities, icon:'🌆', trend:'0', bg:'rgba(6,182,212,0.1)', color:'var(--accent-cyan)'},
+        {label:'平均评分', value:avgR, icon:'⭐', trend:'0.1', bg:'rgba(236,72,153,0.1)', color:'var(--accent-pink)'},
+        {label:'桌台使用率', value:occRate+'%', icon:'🪑', trend:'1.2', bg:'rgba(245,158,11,0.1)', color:'var(--accent-orange)'}
+    ];
+
+    document.getElementById('subKpiRow').innerHTML = kpis.map((k,i) => `
+        <div class="sub-kpi card-enter" style="animation-delay:${0.3+i*0.08}s">
+            <div class="sub-kpi-icon" style="background:${k.bg}">${k.icon}</div>
+            <div class="sub-kpi-text">
+                <div class="sub-kpi-label">${k.label}</div>
+                <div class="sub-kpi-val" style="color:${k.color}">${k.value}</div>
+                <div class="sub-kpi-trend ${parseFloat(k.trend)>=0?'up':'down'}">${parseFloat(k.trend)>0?'↑':'→'} ${Math.abs(parseFloat(k.trend))}% vs 昨日</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+/* Group Trend Chart (multi-line overlay) */
+function renderGroupTrend(mode) {
+    groupTrendMode = mode || groupTrendMode;
+    const ctx = document.getElementById('groupTrendChart');
+    if (!ctx) return;
+    if (charts.groupTrend) charts.groupTrend.destroy();
+
+    const style = getComputedStyle(document.documentElement);
+    const gridColor = style.getPropertyValue('--border-color').trim() || 'rgba(50,70,120,0.4)';
+    const textColor = style.getPropertyValue('--text-muted').trim() || '#5a6580';
+
+    const titles = {revenue:'集团营收趋势（多店叠加）', orders:'集团订单趋势', avgprice:'集团客单价趋势'};
+    document.getElementById('groupTrendTitle').textContent = titles[groupTrendMode] || titles.revenue;
+
+    let datasets, yCallback, tooltipCallback;
+
+    if (groupTrendMode === 'revenue') {
+        /* 营收：TOP 10 多店叠加 */
+        const top10 = [...STORES].sort((a,b)=>b.revenue.today-a.revenue.today).slice(0,10);
+        datasets = top10.map((s,i) => ({
+            label: s.name.split('·')[1]?.trim() || s.name,
+            data: s.month,
+            borderColor: s.color,
+            backgroundColor: i===0 ? s.color+'12' : 'transparent',
+            fill: i===0,
+            borderWidth: 2, tension:0.4, pointRadius:2, pointHoverRadius:5, pointBackgroundColor:s.color,
+        }));
+        yCallback = v => v>=10000?(v/10000)+'万':v;
+        tooltipCallback = c => `${c.dataset.label}: ¥${(c.parsed.y/10000).toFixed(1)}万`;
+
+    } else if (groupTrendMode === 'orders') {
+        /* 订单：单条集团总线 */
+        const totalOrders = MONTH_NAMES.map((_,mi) =>
+            STORES.reduce((s,t) => s + t.month[mi], 0) / STORES.reduce((s,t) => s + t.avgPrice, 0) * STORES.length
+        );
+        /* 用更合理的方式：总营收/总平均客单价 */
+        const totalRevByMonth = MONTH_NAMES.map((_,mi) => STORES.reduce((s,t)=>s+t.month[mi],0));
+        const avgPrice = STORES.reduce((s,t)=>s+t.avgPrice,0) / STORES.length;
+        const orderData = totalRevByMonth.map(r => Math.round(r / avgPrice));
+
+        const grad = ctx.getContext('2d').createLinearGradient(0,0,0,300);
+        grad.addColorStop(0,'rgba(16,185,129,0.25)'); grad.addColorStop(1,'rgba(16,185,129,0)');
+
+        datasets = [{
+            label:'集团总订单',
+            data: orderData,
+            borderColor:'#10b981',
+            backgroundColor: grad,
+            fill: true,
+            borderWidth: 2.5, tension:0.4, pointRadius:4, pointHoverRadius:7,
+            pointBackgroundColor:'#10b981', pointBorderColor:'#fff', pointBorderWidth:2,
+        }];
+        yCallback = v => v>=10000?(v/10000)+'万':v>=1000?(v/1000)+'k':v;
+        tooltipCallback = c => `集团总订单: ${c.parsed.y.toLocaleString()} 单`;
+
+    } else {
+        /* 客单价：单条集团平均线 */
+        const avgPriceByMonth = MONTH_NAMES.map((_,mi) => {
+            const totalR = STORES.reduce((s,t)=>s+t.month[mi],0);
+            const totalO = STORES.reduce((s,t)=>s+Math.round(t.month[mi]/t.avgPrice),0);
+            return Math.round(totalR / totalO);
+        });
+
+        const grad = ctx.getContext('2d').createLinearGradient(0,0,0,300);
+        grad.addColorStop(0,'rgba(245,158,11,0.25)'); grad.addColorStop(1,'rgba(245,158,11,0)');
+
+        datasets = [{
+            label:'平均客单价',
+            data: avgPriceByMonth,
+            borderColor:'#f59e0b',
+            backgroundColor: grad,
+            fill: true,
+            borderWidth: 2.5, tension:0.4, pointRadius:4, pointHoverRadius:7,
+            pointBackgroundColor:'#f59e0b', pointBorderColor:'#fff', pointBorderWidth:2,
+        }];
+        yCallback = v => '¥'+v;
+        tooltipCallback = c => `平均客单价: ¥${c.parsed.y}`;
+    }
+
+    charts.groupTrend = new Chart(ctx, {
+        type: 'line',
+        data: { labels: MONTH_NAMES, datasets },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { position:'bottom', labels: { color:textColor, usePointStyle:true, pointStyleWidth:8, font:{size:11}, padding:14 }},
+                tooltip: {
+                    backgroundColor:'rgba(15,23,50,0.95)', titleColor:'#e8ecf4',
+                    bodyColor:'#8b95a8', borderColor:gridColor, borderWidth:1,
+                    cornerRadius:8, padding:12,
+                    callbacks: { label: tooltipCallback }
+                }
+            },
+            scales: {
+                x: { grid:{color:gridColor,drawBorder:false}, ticks:{color:textColor,font:{size:11}} },
+                y: { grid:{color:gridColor,drawBorder:false}, ticks:{color:textColor,font:{size:11}, callback:yCallback }}
+            },
+            interaction: { mode:'index', intersect:false }
+        }
+    });
+}
+
+function switchGroupTrend(btn, mode) {
+    btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeHeroKpi = mode;
+    /* 同步 Hero KPI 选中态 */
+    document.querySelectorAll('.hero-card').forEach((el,i) => {
+        el.classList.toggle('selected', ['revenue','orders','avgprice'][i] === mode);
+    });
+    renderGroupTrend(mode);
+}
+
+/* Rank List */
+function renderRankList() {
+    const sorted = [...STORES].sort((a, b) => b.revenue.today - a.revenue.today);
+    const max = sorted[0].revenue.today;
+    document.getElementById('rankList').innerHTML = sorted.map((s, i) => `
+        <div class="rank-item">
+            <div class="rank-badge">${i+1}</div>
+            <div class="rank-name">${s.name.split('·')[1]?.trim() || s.name}</div>
+            <div class="rank-bar-wrap"><div class="rank-bar" style="width:${(s.revenue.today/max*100).toFixed(0)}%;background:${s.color}"></div></div>
+            <div class="rank-val"><span style="color:var(--text-muted);font-weight:400;font-size:10px">${s.orders.today}单</span> ¥${(s.revenue.today/10000).toFixed(1)}万</div>
+        </div>
+    `).join('');
+}
+
+/* Revenue Ticker */
+function renderTicker() {
+    const items = STORES.map(s =>
+        `<span style="margin-right:40px"><span style="color:${s.color};font-weight:700">${s.name.split('·')[1]?.trim()}</span> 今日营收 <span style="color:var(--accent-green);font-weight:700">¥${(s.revenue.today/10000).toFixed(1)}万</span></span>`
+    ).join('');
+    document.getElementById('tickerContent').innerHTML = items + items; /* duplicate for seamless scroll */
+}
+
+/* 实时订单双轴曲线图 */
+let realtimeHourlyData = { revenue: [], orders: [] };
+
+function initRealtimeData() {
+    const now = new Date().getHours();
+    realtimeHourlyData = { revenue: [], orders: [] };
+    for (let h = 0; h <= now; h++) {
+        /* 用门店汇总数据 */
+        const rev = STORES.reduce((s, t) => s + (t.hours[h] || 0), 0);
+        const ord = Math.round(rev / (STORES.reduce((a, t) => a + t.avgPrice, 0) / STORES.length));
+        realtimeHourlyData.revenue.push(rev);
+        realtimeHourlyData.orders.push(ord);
+    }
+    /* 当前小时加点随机波动 */
+    if (realtimeHourlyData.revenue.length > 0) {
+        const last = realtimeHourlyData.revenue.length - 1;
+        realtimeHourlyData.revenue[last] = Math.round(realtimeHourlyData.revenue[last] * (0.85 + Math.random() * 0.3));
+        realtimeHourlyData.orders[last] = Math.round(realtimeHourlyData.orders[last] * (0.85 + Math.random() * 0.3));
+    }
+}
+
+function renderRealtimeChart() {
+    const ctx = document.getElementById('realtimeOrderChart');
+    if (!ctx) return;
+    if (charts.realtime) charts.realtime.destroy();
+
+    const now = new Date().getHours();
+    const labels = [];
+    for (let h = 0; h <= now; h++) labels.push(`${String(h).padStart(2, '0')}:00`);
+
+    const style = getComputedStyle(document.documentElement);
+    const gridColor = style.getPropertyValue('--border-color').trim() || 'rgba(50,70,120,0.4)';
+    const textColor = style.getPropertyValue('--text-muted').trim() || '#5a6580';
+
+    const ctxEl = ctx.getContext('2d');
+    const revGrad = ctxEl.createLinearGradient(0, 0, 0, 240);
+    revGrad.addColorStop(0, 'rgba(59,130,246,0.2)');
+    revGrad.addColorStop(1, 'rgba(59,130,246,0)');
+
+    charts.realtime = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [
+                {
+                    label: '营收金额',
+                    data: realtimeHourlyData.revenue,
+                    borderColor: '#3b82f6',
+                    backgroundColor: revGrad,
+                    fill: true,
+                    borderWidth: 2.5,
+                    tension: 0.4,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#3b82f6',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    yAxisID: 'y',
+                },
+                {
+                    label: '订单笔数',
+                    data: realtimeHourlyData.orders,
+                    borderColor: '#f59e0b',
+                    backgroundColor: 'transparent',
+                    fill: false,
+                    borderWidth: 2.5,
+                    tension: 0.4,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#f59e0b',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    yAxisID: 'y1',
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: textColor, usePointStyle: true, pointStyleWidth: 8, font: { size: 11 }, padding: 14 }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(15,23,50,0.95)', titleColor: '#e8ecf4',
+                    bodyColor: '#8b95a8', borderColor: gridColor, borderWidth: 1,
+                    cornerRadius: 8, padding: 12,
+                    callbacks: {
+                        label: ctx => {
+                            if (ctx.dataset.yAxisID === 'y1') return `订单: ${ctx.parsed.y.toLocaleString()} 笔`;
+                            return `营收: ¥${ctx.parsed.y.toLocaleString()}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: gridColor, drawBorder: false },
+                    ticks: { color: textColor, font: { size: 11 } }
+                },
+                y: {
+                    type: 'linear',
+                    position: 'left',
+                    grid: { color: gridColor, drawBorder: false },
+                    ticks: {
+                        color: '#3b82f6',
+                        font: { size: 11 },
+                        callback: v => v >= 10000 ? (v / 10000) + '万' : v >= 1000 ? (v / 1000) + 'k' : v
+                    },
+                    title: { display: false }
+                },
+                y1: {
+                    type: 'linear',
+                    position: 'right',
+                    grid: { drawOnChartArea: false },
+                    ticks: {
+                        color: '#f59e0b',
+                        font: { size: 11 },
+                        callback: v => v >= 1000 ? (v / 1000) + 'k' : v
+                    },
+                    title: { display: false }
+                }
+            }
+        }
+    });
+
+    /* 更新摘要 */
+    const totalRev = realtimeHourlyData.revenue.reduce((a, b) => a + b, 0);
+    const totalOrd = realtimeHourlyData.orders.reduce((a, b) => a + b, 0);
+    document.getElementById('realtimeSummary').textContent =
+        `今日累计: ¥${(totalRev / 10000).toFixed(1)}万 / ${totalOrd.toLocaleString()}笔`;
+}
+
+function updateRealtimeData() {
+    const now = new Date().getHours();
+    /* 确保数据长度匹配 */
+    while (realtimeHourlyData.revenue.length <= now) {
+        const h = realtimeHourlyData.revenue.length;
+        const rev = STORES.reduce((s, t) => s + (t.hours[h] || 0), 0);
+        const avgP = STORES.reduce((a, t) => a + t.avgPrice, 0) / STORES.length;
+        realtimeHourlyData.revenue.push(Math.round(rev * (0.9 + Math.random() * 0.2)));
+        realtimeHourlyData.orders.push(Math.round(rev / avgP * (0.9 + Math.random() * 0.2)));
+    }
+    /* 当前小时持续微涨 */
+    const last = realtimeHourlyData.revenue.length - 1;
+    realtimeHourlyData.revenue[last] += Math.floor(Math.random() * 800 + 200);
+    realtimeHourlyData.orders[last] += Math.floor(Math.random() * 8 + 2);
+}
+
+/* =====================================================================
+   TASK 7: Tab2 门店详情
+   ===================================================================== */
+
+/* Store Selector */
+function initStoreSelect() {
+    const sel = document.getElementById('storeSelect');
+    sel.innerHTML = STORES.map(s =>
+        `<option value="${s.id}">${s.name}（${s.city}）</option>`
+    ).join('');
+}
+
+function switchStore(id) {
+    currentStore = STORES.find(s => s.id === id) || STORES[0];
+    renderStoreAll();
+}
+
+function renderStoreAll() {
+    renderStoreKPIs();
+    renderStoreRevenueChart('today');
+    renderOrderTypeChart();
+    renderRadarChart();
+    renderDishes();
+    renderOrderFeed();
+    renderTables();
+    renderHourlyChart();
+}
+
+/* Store KPIs */
+function renderStoreKPIs() {
+    const t = currentStore;
+    const revChg = ((t.revenue.today - t.revenue.yesterday) / t.revenue.yesterday * 100).toFixed(1);
+    const ordChg = ((t.orders.today - t.orders.yesterday) / t.orders.yesterday * 100).toFixed(1);
+    const occ = Math.round(t.tables.occupied / t.tables.total * 100);
+
+    const kpis = [
+        {label:'今日营收', value:`¥${(t.revenue.today/10000).toFixed(2)}万`, icon:'💰', trend:revChg},
+        {label:'今日订单', value:t.orders.today, icon:'📦', trend:ordChg},
+        {label:'客单价', value:`¥${t.avgPrice}`, icon:'🏷️', trend:'2.3'},
+        {label:'桌台使用率', value:`${occ}%`, icon:'🪑', trend:'1.5'},
+        {label:'顾客满意度', value:t.rating, icon:'⭐', trend:'0.2'}
+    ];
+
+    document.getElementById('storeKpiRow').innerHTML = kpis.map((k, i) => `
+        <div class="kpi-card card-enter" style="animation-delay:${i*0.08}s">
+            <div class="kpi-head">
+                <span class="kpi-label">${k.label}</span>
+                <div class="kpi-icon">${k.icon}</div>
+            </div>
+            <div class="kpi-val num-scroll">${k.value}</div>
+            <div class="kpi-trend ${parseFloat(k.trend)>=0?'up':'down'}">
+                ${parseFloat(k.trend)>0?'↑':'↓'} ${Math.abs(parseFloat(k.trend))}% <span>vs 昨日</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+/* Store Revenue Chart */
+function renderStoreRevenueChart(period) {
+    const ctx = document.getElementById('storeRevenueChart');
+    if (!ctx) return;
+    if (charts.storeRevenue) charts.storeRevenue.destroy();
+
+    const t = currentStore;
+    let labels, data;
+    if (period === 'today') { labels = Array.from({length:24},(_,i)=>`${i}:00`); data = t.hours; }
+    else if (period === 'week') { labels = DAY_NAMES; data = t.week; }
+    else { labels = MONTH_NAMES; data = t.month; }
+
+    const ctxEl = ctx.getContext('2d');
+    const grad = ctxEl.createLinearGradient(0,0,0,240);
+    grad.addColorStop(0, t.color + '40');
+    grad.addColorStop(1, t.color + '00');
+
+    charts.storeRevenue = new Chart(ctx, {
+        type:'line',
+        data:{ labels, datasets:[{ data, borderColor:t.color, backgroundColor:grad, borderWidth:2, fill:true, tension:0.4, pointRadius:0, pointHoverRadius:5, pointHoverBackgroundColor:t.color }]},
+        options:{
+            responsive:true, maintainAspectRatio:false,
+            plugins:{ legend:{display:false}, tooltip:{ backgroundColor:'rgba(15,23,50,0.95)', titleColor:'#e8ecf4', bodyColor:'#8b95a8', borderColor:'rgba(50,70,120,0.4)', borderWidth:1, cornerRadius:8, padding:12, callbacks:{ label:ctx=>'¥'+ctx.parsed.y.toLocaleString() }}},
+            scales:{
+                x:{ grid:{color:'rgba(50,70,120,0.3)',drawBorder:false}, ticks:{color:'#5a6580',font:{size:10},maxRotation:0,maxTicksLimit:8}},
+                y:{ grid:{color:'rgba(50,70,120,0.3)',drawBorder:false}, ticks:{color:'#5a6580',font:{size:10}, callback:v=>v>=10000?(v/10000)+'万':v>=1000?(v/1000)+'k':v}}
+            },
+            interaction:{ mode:'index', intersect:false }
+        }
+    });
+}
+
+function switchStoreChart(btn, period) {
+    btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderStoreRevenueChart(period);
+}
+
+/* Order Type Chart */
+function renderOrderTypeChart() {
+    const ctx = document.getElementById('orderTypeChart');
+    if (!ctx) return;
+    if (charts.orderType) charts.orderType.destroy();
+    const t = currentStore;
+    const total = t.orderTypes.dineIn + t.orderTypes.takeout + t.orderTypes.delivery;
+
+    charts.orderType = new Chart(ctx, {
+        type:'doughnut',
+        data:{ labels:['堂食','自取','外卖'], datasets:[{ data:[t.orderTypes.dineIn,t.orderTypes.takeout,t.orderTypes.delivery], backgroundColor:['#3b82f6','#f59e0b','#8b5cf6'], borderWidth:0, hoverOffset:8 }]},
+        options:{
+            responsive:true, maintainAspectRatio:false, cutout:'65%',
+            plugins:{
+                legend:{ position:'bottom', labels:{ color:'#8b95a8', padding:14, usePointStyle:true, pointStyleWidth:8, font:{size:11} }},
+                tooltip:{ backgroundColor:'rgba(15,23,50,0.95)', titleColor:'#e8ecf4', bodyColor:'#8b95a8', borderColor:'rgba(50,70,120,0.4)', borderWidth:1, cornerRadius:8, padding:12,
+                    callbacks:{ label:ctx=>`${ctx.label}: ${ctx.parsed}单 (${Math.round(ctx.parsed/total*100)}%)` }}
+            }
+        }
+    });
+}
+
+/* Radar Chart */
+function renderRadarChart() {
+    const ctx = document.getElementById('radarChart');
+    if (!ctx) return;
+    if (charts.radar) charts.radar.destroy();
+    const r = currentStore.radar;
+
+    charts.radar = new Chart(ctx, {
+        type:'radar',
+        data:{
+            labels:['营收能力','服务质量','运营效率','顾客满意度','增长潜力','复购率'],
+            datasets:[{
+                data:[r.revenue,r.service,r.efficiency,r.satisfaction,r.growth,r.repeat],
+                backgroundColor: currentStore.color + '25',
+                borderColor: currentStore.color,
+                borderWidth: 2,
+                pointBackgroundColor: currentStore.color,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
+        },
+        options:{
+            responsive:true, maintainAspectRatio:false,
+            plugins:{ legend:{display:false} },
+            scales:{
+                r:{
+                    beginAtZero:true, max:100,
+                    grid:{ color:'rgba(50,70,120,0.3)' },
+                    angleLines:{ color:'rgba(50,70,120,0.3)' },
+                    pointLabels:{ color:'#8b95a8', font:{size:11} },
+                    ticks:{ display:false, stepSize:20 }
+                }
+            }
+        }
+    });
+}
+
+/* Dishes */
+function renderDishes() {
+    document.getElementById('dishList').innerHTML = currentStore.dishes.map((d, i) => `
+        <div class="dish-item">
+            <div class="dish-rank">${i+1}</div>
+            <div class="dish-info"><div class="dish-name">${d.name}</div><div class="dish-cat">${d.cat}</div></div>
+            <div><div class="dish-sales">¥${(d.sales/1000).toFixed(1)}k</div><div class="dish-count">${d.count}份</div></div>
+        </div>
+    `).join('');
+}
+
+/* Order Feed */
+const ORDER_NAMES = ['经典牛油锅底','鲜切黄喉','手打虾滑','雪花肥牛','鲜鸭血','金针菇','红糖糍粑','冰粉','番茄锅底','鲜切毛肚','牛肉丸','精品肥牛','鸭肠','土豆片','鸳鸯锅底','虾滑','肥牛卷','鹅肠','小酥肉','酸梅汤'];
+const ORDER_TYPES = ['dine-in','takeout','delivery'];
+const ORDER_TYPE_NAMES = {'dine-in':'堂食','takeout':'自取','delivery':'外卖'};
+let orderCounter = 2000;
+
+function genOrder() {
+    const type = ORDER_TYPES[Math.floor(Math.random()*3)];
+    const cnt = Math.floor(Math.random()*3)+1;
+    const items = [];
+    for(let i=0;i<cnt;i++) items.push(ORDER_NAMES[Math.floor(Math.random()*ORDER_NAMES.length)]);
+    orderCounter++;
+    return { id:`DD${orderCounter}`, type, items:items.slice(0,2).join('、')+(items.length>2?'...':''), amount:(Math.random()*200+30).toFixed(0), time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) };
+}
+
+function addOrderRow(order) {
+    const feed = document.getElementById('orderFeed');
+    const div = document.createElement('div');
+    div.className = 'order-row';
+    div.innerHTML = `
+        <span class="order-badge ${order.type}">${ORDER_TYPE_NAMES[order.type]}</span>
+        <div class="order-meta"><div class="order-id">#${order.id}</div><div class="order-items">${order.items}</div></div>
+        <div style="text-align:right"><div class="order-amount">¥${order.amount}</div><div class="order-time">${order.time}</div></div>
+    `;
+    feed.insertBefore(div, feed.firstChild);
+    if(feed.children.length > 10) feed.removeChild(feed.lastChild);
+}
+
+function renderOrderFeed() {
+    document.getElementById('orderFeed').innerHTML = '';
+    for(let i=0;i<6;i++) addOrderRow(genOrder());
+}
+
+/* Tables */
+function renderTables() {
+    const t = currentStore;
+    const grid = document.getElementById('tableGrid');
+    grid.innerHTML = '';
+    const statuses = [];
+    for(let i=0;i<t.tables.total;i++){
+        if(i<t.tables.occupied) statuses.push('occupied');
+        else if(i<t.tables.occupied+t.tables.reserved) statuses.push('reserved');
+        else statuses.push('free');
+    }
+    for(let i=statuses.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1));[statuses[i],statuses[j]]=[statuses[j],statuses[i]]; }
+    document.getElementById('tableOcc').textContent = t.tables.occupied;
+    document.getElementById('tableTotal').textContent = t.tables.total;
+    statuses.forEach((s,i)=>{
+        const cap=[2,4,6,8,10][Math.floor(Math.random()*5)];
+        const timer=s==='occupied'?`${Math.floor(Math.random()*90+10)}min`:s==='reserved'?'预订':'';
+        const div=document.createElement('div');
+        div.className=`table-cell ${s}`;
+        div.innerHTML=`<div class="table-num">${String(i+1).padStart(2,'0')}</div><div class="table-cap">${cap}人桌</div>${timer?`<div class="table-timer">${timer}</div>`:''}`;
+        grid.appendChild(div);
+    });
+}
+
+/* Hourly Chart */
+function renderHourlyChart() {
+    const ctx = document.getElementById('hourlyChart');
+    if (!ctx) return;
+    if (charts.hourly) charts.hourly.destroy();
+    const data = currentStore.hours;
+    const max = Math.max(...data);
+
+    const ctxEl = ctx.getContext('2d');
+    const grad = ctxEl.createLinearGradient(0,0,0,240);
+    grad.addColorStop(0, 'rgba(6,182,212,0.3)');
+    grad.addColorStop(1, 'rgba(6,182,212,0)');
+
+    charts.hourly = new Chart(ctx, {
+        type:'bar',
+        data:{
+            labels: Array.from({length:24},(_,i)=>`${i}时`),
+            datasets:[{ data, backgroundColor:data.map(v=>{const r=v/max;return `rgba(6,182,212,${0.2+r*0.6})`;}), borderRadius:4, borderSkipped:false }]
+        },
+        options:{
+            responsive:true, maintainAspectRatio:false,
+            plugins:{ legend:{display:false}, tooltip:{ backgroundColor:'rgba(15,23,50,0.95)', titleColor:'#e8ecf4', bodyColor:'#8b95a8', cornerRadius:8, padding:10, callbacks:{ label:ctx=>'¥'+ctx.parsed.y.toLocaleString() }}},
+            scales:{
+                x:{ grid:{display:false}, ticks:{color:'#5a6580',font:{size:9},maxRotation:0}},
+                y:{ grid:{color:'rgba(50,70,120,0.2)',drawBorder:false}, ticks:{color:'#5a6580',font:{size:9}, callback:v=>v>=1000?(v/1000)+'k':v}}
+            }
+        }
+    });
+}
+
+/* =====================================================================
+   TASK 9: Tab3 地域分布 — 城市业绩矩阵
+   ===================================================================== */
+function renderCityGrid(){
+    const sorted=[...CITIES].sort((a,b)=>b.revenue-a.revenue);
+    const maxR=Math.max(...sorted.map(c=>c.revenue));
+    document.getElementById('cityGrid').innerHTML=sorted.map((c,i)=>{
+        const avgPrice=Math.round(c.revenue/c.orders);
+        const growth=(Math.random()*30-8).toFixed(1); // simulated MoM
+        const isUp=growth>=0;
+        const pct=(c.revenue/maxR*100).toFixed(0);
+        return`
+        <div class="city-perf-card card-enter" style="animation-delay:${i*0.04}s;border-top-color:${c.color}">
+            <div class="city-perf-head">
+                <div class="city-perf-name"><span class="dot" style="background:${c.color};color:${c.color}"></span>${c.name}</div>
+                <span class="city-perf-growth ${isUp?'up':'down'}">${isUp?'+':''}${growth}%</span>
+            </div>
+            <div class="city-perf-metrics">
+                <div class="city-perf-metric">
+                    <span class="city-perf-metric-label">营收</span>
+                    <span class="city-perf-metric-val">¥${(c.revenue/10000).toFixed(1)}万</span>
+                </div>
+                <div class="city-perf-metric">
+                    <span class="city-perf-metric-label">门店</span>
+                    <span class="city-perf-metric-val">${c.stores}家</span>
+                </div>
+                <div class="city-perf-metric">
+                    <span class="city-perf-metric-label">订单</span>
+                    <span class="city-perf-metric-val">${c.orders}</span>
+                </div>
+                <div class="city-perf-metric">
+                    <span class="city-perf-metric-label">客单价</span>
+                    <span class="city-perf-metric-val">¥${avgPrice}</span>
+                </div>
+            </div>
+            <div class="city-perf-bar"><div class="city-perf-bar-inner" style="width:${pct}%"></div></div>
+        </div>`;
+    }).join('');
+}
+
+function renderGeoHeroGrid(){
+    const totalR=STORES.reduce((s,t)=>s+t.revenue.today,0);
+    const totalO=STORES.reduce((s,t)=>s+t.orders.today,0);
+    const cityCount=CITIES.length;
+    const storeCount=STORES.length;
+    document.getElementById('geoHeroGrid').innerHTML=[
+        {val:storeCount,label:'门店总数',color:'var(--accent-blue)'},
+        {val:cityCount,label:'覆盖城市',color:'var(--accent-cyan)'},
+        {val:`¥${(totalR/10000).toFixed(1)}万`,label:'今日总营收',color:'var(--accent-green)'},
+        {val:totalO.toLocaleString(),label:'今日总订单',color:'var(--accent-orange)'}
+    ].map((d,i)=>`
+        <div class="geo-stat-card card-enter" style="animation-delay:${i*0.08}s">
+            <div class="geo-stat-val" style="color:${d.color}">${d.val}</div>
+            <div class="geo-stat-label">${d.label}</div>
+        </div>
+    `).join('');
+}
+
+function renderRegionPie(){
+    const ctx=document.getElementById('regionPieChart');
+    if(!ctx)return;
+    if(charts.regionPie)charts.regionPie.destroy();
+    if(charts.regionBar)charts.regionBar.destroy();
+    const regionMap={};
+    const regionLabels={'重庆':'西南','成都':'西南','昆明':'西南','武汉':'华中','长沙':'华中','上海':'华东','杭州':'华东','南京':'华东','厦门':'华东','青岛':'华东','北京':'华北','天津':'华北','石家庄':'华北','郑州':'华中','西安':'西北','广州':'华南','深圳':'华南','沈阳':'东北','哈尔滨':'东北'};
+    CITIES.forEach(c=>{
+        const r=regionLabels[c.name]||'其他';
+        regionMap[r]=(regionMap[r]||0)+c.revenue;
+    });
+    const labels=Object.keys(regionMap),data=Object.values(regionMap);
+    const colors=['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4'];
+    charts.regionPie=new Chart(ctx,{
+        type:'doughnut',data:{labels,datasets:[{data,backgroundColor:colors.slice(0,labels.length),borderWidth:0,hoverOffset:8}]},
+        options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+            plugins:{legend:{position:'bottom',labels:{color:'#8b95a8',usePointStyle:true,pointStyleWidth:8,font:{size:11},padding:12}},
+                tooltip:{backgroundColor:'rgba(15,23,50,0.95)',titleColor:'#e8ecf4',bodyColor:'#8b95a8',cornerRadius:8,padding:10,callbacks:{label:ctx=>`${ctx.label}: ¥${(ctx.parsed/10000).toFixed(1)}万 (${Math.round(ctx.parsed/data.reduce((a,b)=>a+b,0)*100)}%)`}}}}
+    });
+    // 柱状图
+    const barCtx=document.getElementById('regionBarChart');
+    if(!barCtx)return;
+    const barData=data.map(v=>+(v/10000).toFixed(1));
+    charts.regionBar=new Chart(barCtx,{
+        type:'bar',data:{labels,datasets:[{data:barData,backgroundColor:colors.slice(0,labels.length).map(c=>c+'cc'),borderRadius:4,borderSkipped:false,barThickness:20}]},
+        options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',layout:{padding:{left:4,right:8}},
+            scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8b95a8',font:{size:10},callback:v=>v+'万'}},
+                y:{grid:{display:false},ticks:{color:'#c8d0df',font:{size:11},padding:6}}},
+            plugins:{legend:{display:false},
+                tooltip:{backgroundColor:'rgba(15,23,50,0.95)',titleColor:'#e8ecf4',bodyColor:'#8b95a8',cornerRadius:8,padding:10,callbacks:{label:ctx=>`¥${ctx.parsed.x}万`}}}}
+    });
+}
+
+function renderCityRank(){
+    const sorted=[...CITIES].sort((a,b)=>b.revenue-a.revenue).slice(0,10);
+    const max=sorted[0].revenue;
+    document.getElementById('cityRankList').innerHTML=sorted.map((c,i)=>`
+        <div class="rank-item"><div class="rank-badge">${i+1}</div><div class="rank-name">${c.name} (${c.stores}店)</div>
+        <div class="rank-bar-wrap"><div class="rank-bar" style="width:${(c.revenue/max*100).toFixed(0)}%;background:${c.color}"></div></div>
+        <div class="rank-val">¥${(c.revenue/10000).toFixed(1)}万</div></div>
+    `).join('');
+}
+
+/* =====================================================================
+   TASK 5: Tab4 深度分析
+   ===================================================================== */
+/* =====================================================================
+   改造: 深度分析 — 三级信息层级
+   ===================================================================== */
+function renderAnalysis(){
+    renderAlertBanner();
+    renderInsights();
+    renderRecSidebar();
+    renderHeatmap();
+    renderPrediction();
+}
+
+/* 第一层: 预警横幅 */
+function renderAlertBanner(){
+    const worst=[...STORES].sort((a,b)=>(a.revenue.today/a.revenue.yesterday)-(b.revenue.today/b.revenue.yesterday))[0];
+    const wg=((worst.revenue.today-worst.revenue.yesterday)/worst.revenue.yesterday*100).toFixed(1);
+    const lowOcc=STORES.filter(s=>s.tables.occupied/s.tables.total<0.7);
+    const critCount=lowOcc.length+2;
+
+    document.getElementById('alertBanner').innerHTML=`
+        <div class="alert-bar-icon">⚠️</div>
+        <div class="alert-bar-text">
+            当前 <b>${critCount} 项预警</b> 需要关注：
+            ${lowOcc.length>0?`${lowOcc.map(s=>s.name.split('·')[1]).join('、')} 桌台使用率低于 70%；`:''}
+            ${worst.name.split('·')[1]} 环比增长仅 ${wg}%，低于集团平均水平。
+        </div>
+        <div class="alert-bar-count">${critCount}</div>
+    `;
+}
+
+/* 第二层左: AI 智能洞察 — 主次分明 */
+function renderInsights(){
+    const tr=STORES.reduce((s,t)=>s+t.revenue.today,0);
+    const pr=STORES.reduce((s,t)=>s+t.revenue.yesterday,0);
+    const growth=((tr-pr)/pr*100).toFixed(1);
+    const best=[...STORES].sort((a,b)=>b.revenue.today-a.revenue.today)[0];
+    const worst=[...STORES].sort((a,b)=>a.revenue.today-b.revenue.today)[0];
+    const avgR=(STORES.reduce((s,t)=>s+t.rating,0)/STORES.length).toFixed(2);
+    const cities=CITIES.length;
+
+    /* 英雄洞察 — 最重要的1条 */
+    const heroInsight={icon:'📈',title:`集团整体营收增长 ${growth}%`,desc:`今日总营收 ¥${(tr/10000).toFixed(1)}万，覆盖 ${cities} 个城市 ${STORES.length} 家门店。${best.name.split('·')[1]} 以 ¥${(best.revenue.today/10000).toFixed(1)}万 领跑，${worst.name.split('·')[1]} 表现相对疲软。`,impact:`日增收 ¥${((tr-pr)/10000).toFixed(1)}万`};
+
+    /* 次级洞察 */
+    const insights=[
+        {icon:'🏆',title:'门店效能差异显著',desc:`TOP3 门店(${[...STORES].sort((a,b)=>b.revenue.today-a.revenue.today).slice(0,3).map(s=>s.name.split('·')[1]).join('/')})平均营收是末3名的 ${([...STORES].sort((a,b)=>b.revenue.today-a.revenue.today).slice(0,3).reduce((s,t)=>s+t.revenue.today,0)/3/[...STORES].sort((a,b)=>b.revenue.today-a.revenue.today).slice(-3).reduce((s,t)=>s+t.revenue.today,0)*3).toFixed(1)} 倍。`,type:'warn'},
+        {icon:'📊',title:'午晚高峰双峰明显',desc:'集团整体 11-13时、17-20时双峰分布，14-16时低谷可推下午茶套餐拉升。',type:''},
+        {icon:'⭐',title:`平均评分 ${avgR}，仍有提升空间`,desc:'数据显示评分每提升 0.1 分，月营收约增长 3-5%。建议重点提升评分低于 4.6 的门店。',type:'success'},
+        {icon:'🔄',title:'复购率与会员体系强相关',desc:'成都店(90分)复购率最高，得益于完善的积分+生日特权体系，建议推广至全国。',type:''}
+    ];
+
+    let html=`
+        <div class="insight-hero">
+            <div class="insight-hero-icon">${heroInsight.icon}</div>
+            <div class="insight-hero-body">
+                <div class="insight-hero-title">${heroInsight.title}</div>
+                <div class="insight-hero-desc">${heroInsight.desc}</div>
+                <div class="insight-hero-impact">💰 ${heroInsight.impact}</div>
+            </div>
+        </div>
+    `;
+
+    html+=insights.map(ins=>`
+        <div class="insight-card ${ins.type}">
+            <div class="insight-icon">${ins.icon}</div>
+            <div class="insight-body">
+                <div class="insight-title">${ins.title}</div>
+                <div class="insight-desc">${ins.desc}</div>
+            </div>
+        </div>
+    `).join('');
+
+    document.getElementById('insightList').innerHTML=html;
+}
+
+/* 第二层右: 经营建议 — 紧凑卡片 */
+function renderRecSidebar(){
+    const recs=[
+        {icon:'🎯',title:'精准营销',desc:'低谷时段推送个性化优惠券，提升非高峰营收。',impact:'预计月增收 ¥12万'},
+        {icon:'📦',title:'优化外卖时效',desc:'武汉店配送时长偏高，建议增配骑手或优化出餐。',impact:'预计提升外卖评分 0.3 分'},
+        {icon:'🆕',title:'新品策略',desc:'推出"麻辣+番茄"双拼锅底，提升客单价。',impact:'预计月增收 ¥8万'},
+        {icon:'👥',title:'会员深耕',desc:'推广成都店积分+生日特权体系至全国门店。',impact:'预计提升复购率 12%'},
+        {icon:'🪑',title:'桌台优化',desc:'低使用率门店考虑缩减面积或增加外摆区域。',impact:'预计降低租金成本 8%'}
+    ];
+
+    document.getElementById('recSidebar').innerHTML=recs.map(r=>`
+        <div class="rec-compact">
+            <div class="rec-compact-head"><span class="rec-compact-icon">${r.icon}</span><span class="rec-compact-title">${r.title}</span></div>
+            <div class="rec-compact-desc">${r.desc}</div>
+            <div class="rec-compact-impact">${r.impact}</div>
+        </div>
+    `).join('');
+}
+
+/* 热力图 */
+function renderHeatmap(){
+    const container=document.getElementById('heatmapContainer');
+    function heatColor(v,m){const r=v/m;if(r<0.15)return'rgba(59,130,246,0.08)';if(r<0.3)return'rgba(59,130,246,0.2)';if(r<0.5)return'rgba(6,182,212,0.35)';if(r<0.7)return'rgba(16,185,129,0.45)';if(r<0.85)return'rgba(245,158,11,0.5)';return'rgba(239,68,68,0.6)';}
+    const maxR=Math.max(...STORES[0].hours);
+    let h='<div class="heatmap-grid"><div></div>';
+    for(let i=0;i<24;i++)h+=`<div class="heatmap-hour">${i}</div>`;
+    DAY_NAMES.forEach(day=>{
+        h+=`<div class="heatmap-label">${day}</div>`;
+        for(let i=0;i<24;i++){
+            const v=Math.round(STORES[0].hours[i]*(0.7+Math.random()*0.6));
+            h+=`<div class="heatmap-cell" style="background:${heatColor(v,maxR)}" title="${day} ${i}:00 — ¥${v.toLocaleString()}">${v>=1000?(v/1000).toFixed(1)+'k':v}</div>`;
+        }
+    });
+    container.innerHTML=h+'</div>';
+}
+
+/* 营收预测 */
+function renderPrediction(){
+    const base=STORES.reduce((s,t)=>s+t.revenue.today,0);
+    const preds=[];
+    for(let i=1;i<=7;i++){
+        const d=new Date();d.setDate(d.getDate()+i);
+        const dow=d.getDay(),we=dow===0||dow===6;
+        const f=we?1.15+Math.random()*0.1:0.9+Math.random()*0.2;
+        const p=Math.round(base*(f+(Math.random()-0.5)*0.04));
+        const c=we?88+Math.random()*8:90+Math.random()*7;
+        preds.push({date:`${d.getMonth()+1}/${d.getDate()}`,day:DAY_NAMES[(dow+6)%7],predicted:p,growth:((p-base)/base*100).toFixed(1),confidence:c.toFixed(0)});
+    }
+
+    document.getElementById('predTable').innerHTML=`
+        <table class="pred-table"><thead><tr><th>日期</th><th>星期</th><th>预测营收</th><th>变化</th><th>置信度</th></tr></thead>
+        <tbody>${preds.map(p=>`<tr><td>${p.date}</td><td>${p.day}</td>
+            <td style="font-weight:700;color:var(--accent-green)">¥${(p.predicted/10000).toFixed(1)}万</td>
+            <td style="color:${parseFloat(p.growth)>=0?'var(--accent-red)':'var(--accent-green)'}">${parseFloat(p.growth)>=0?'+':''}${p.growth}%</td>
+            <td><span>${p.confidence}%</span><span class="confidence-bar"><span class="confidence-fill" style="width:${p.confidence}%;background:${parseInt(p.confidence)>90?'var(--accent-green)':parseInt(p.confidence)>80?'var(--accent-orange)':'var(--accent-red)'}"></span></span></td></tr>`).join('')}</tbody></table>`;
+
+    const ctx=document.getElementById('predictChart');
+    if(!ctx)return;
+    if(charts.predict)charts.predict.destroy();
+    const histL=['D-6','D-5','D-4','D-3','D-2','D-1','今日'];
+    const allL=[...histL,...preds.map(p=>p.date)];
+    const actual=[...Array(6)].map(()=>Math.round(base*(0.85+Math.random()*0.3)));actual.push(base);
+    const predArr=new Array(7).fill(null).concat(preds.map(p=>p.predicted));
+    const upper=new Array(7).fill(null).concat(preds.map(p=>Math.round(p.predicted*1.05)));
+    const lower=new Array(7).fill(null).concat(preds.map(p=>Math.round(p.predicted*0.95)));
+
+    charts.predict=new Chart(ctx,{type:'line',data:{labels:allL,datasets:[
+        {label:'历史营收',data:[...actual,...new Array(7).fill(null)],borderColor:'#3b82f6',borderWidth:2,fill:false,tension:0.4,pointRadius:3},
+        {label:'预测营收',data:predArr,borderColor:'#10b981',borderWidth:2,borderDash:[6,3],fill:false,tension:0.4,pointRadius:3},
+        {label:'置信上限',data:upper,borderColor:'rgba(16,185,129,0.2)',borderWidth:1,fill:'+1',backgroundColor:'rgba(16,185,129,0.05)',pointRadius:0,tension:0.4},
+        {label:'置信下限',data:lower,borderColor:'rgba(16,185,129,0.2)',borderWidth:1,fill:false,pointRadius:0,tension:0.4}
+    ]},options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{color:'#8b95a8',usePointStyle:true,pointStyleWidth:8,font:{size:10},padding:10}},tooltip:{backgroundColor:'rgba(15,23,50,0.95)',titleColor:'#e8ecf4',bodyColor:'#8b95a8',cornerRadius:8,padding:10,callbacks:{label:c=>c.parsed.y?`${c.dataset.label}: ¥${(c.parsed.y/10000).toFixed(1)}万`:''}}},
+        scales:{x:{grid:{color:'rgba(50,70,120,0.2)',drawBorder:false},ticks:{color:'#5a6580',font:{size:9}}},y:{grid:{color:'rgba(50,70,120,0.2)',drawBorder:false},ticks:{color:'#5a6580',font:{size:9},callback:v=>v>=10000?(v/10000)+'万':v}}}
+    }});
+}
+
+/* =====================================================================
+   实时模拟 + 初始化
+   ===================================================================== */
+function startRealtime(){
+    _timers.push(setInterval(()=>{if(_pageVisible&&document.getElementById('tab-store').classList.contains('active'))addOrderRow(genOrder());},4000));
+    _timers.push(setInterval(()=>{
+        if(!_pageVisible)return;
+        STORES.forEach(s=>{s.revenue.today+=Math.floor(Math.random()*300);s.orders.today+=Math.random()>0.7?1:0;});
+        /* 同步城市数据 */
+        Object.values(CITIES_MAP).forEach(c=>{c.revenue=0;c.orders=0;});
+        STORES.forEach(s=>{if(CITIES_MAP[s.city]){CITIES_MAP[s.city].revenue+=s.revenue.today;CITIES_MAP[s.city].orders+=s.orders.today;}});
+        if(document.getElementById('tab-overview').classList.contains('active')){
+            renderHeroKPIs();
+            renderTicker();
+            /* 更新实时曲线图 */
+            updateRealtimeData();
+            renderRealtimeChart();
+        }
+    },8000));
+}
+
+function hideLoading(){const el=document.getElementById('loadingScreen');el.classList.add('hide');setTimeout(()=>el.style.display='none',600);}
+
+/* 页面可见性控制 — 切标签页或最小化时暂停动画/定时器 */
+document.addEventListener('visibilitychange',()=>{
+    _pageVisible=!document.hidden;
+});
+
+/* Tab 切换时更新 */
+const _origSwitchTab=switchTab;
+switchTab=function(tabId){
+    _origSwitchTab(tabId);
+    if(tabId==='geo'){renderGeoHeroGrid();renderCitySidebar();renderRegionPie();renderCityRank();}
+};
+
+/* 初始化 */
+document.addEventListener('DOMContentLoaded',()=>{
+    initStoreSelect();
+    renderHeroKPIs();
+    renderSubKPIs();
+    renderGroupTrend();
+    renderRankList();
+    renderTicker();
+    initRealtimeData();
+    renderRealtimeChart();
+    setTimeout(hideLoading,800);
+    startRealtime();
+});
+</script>
+</body>
+</html>
